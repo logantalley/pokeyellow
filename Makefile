@@ -100,6 +100,9 @@ RGBASMFLAGS += -Q8 -P includes.asm
 ifeq ($(DEBUG),1)
 RGBASMFLAGS += -E
 endif
+# `KEP=1`: Kanto Expansion Pak content (docs/proposals.md §1)
+ifeq ($(KEP),1)
+RGBASMFLAGS += -D _KEP
 # `MASCOT=CLEFAIRY`: another species as the starter that follows you
 ifdef MASCOT
 RGBASMFLAGS += -D MASCOT=$(MASCOT)
