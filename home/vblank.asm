@@ -93,6 +93,9 @@ DelayFrame::
 
 DEF NOT_VBLANKED EQU 1
 
+IF DEF(_GBC)
+	call GBC_PreVBlankFar
+ENDC
 	ld a, NOT_VBLANKED
 	ldh [hVBlankOccurred], a
 .halt

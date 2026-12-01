@@ -28,6 +28,13 @@ GBC_VBlank::
 	call GBC_WriteObjPals
 	jr .record
 .noObjPals
+	ldh a, [hAutoBGTransferEnabled]
+	and a
+	ld a, 18 ; a full column
+	jr z, .gotBudget
+	ld a, 8 ; leave room for AutoBgMapTransfer
+.gotBudget
+	ld [wGBCBudget], a
 	ld a, 1
 	ldh [rVBK], a
 	ld hl, wGBCDirty0
@@ -39,16 +46,31 @@ GBC_VBlank::
 	xor a
 	ldh [rVBK], a
 .record
+; note what the vanilla routines transfer this V-blank, unless already mirrored
+	ld hl, wGBCPre
+	ld b, [hl]
+	ld [hl], 0
 	ldh a, [hRedrawRowOrColumnMode]
+	bit 0, b
+	jr z, .gotRowCol
+	xor a
+.gotRowCol
 	ld [wGBCRowCol], a
 	ldh a, [hVBlankCopyBGSource]
+	bit 1, b
+	jr z, .gotCopy
+	xor a
+.gotCopy
 	ld [wGBCCopy], a
 	ldh a, [hAutoBGTransferEnabled]
 	and a
-	jr z, .noAuto
+	jr z, .gotAuto
+	bit 2, b
+	ld a, 0
+	jr nz, .gotAuto
 	ldh a, [hAutoBGTransferPortion]
 	inc a
-.noAuto
+.gotAuto
 	ld [wGBCAuto], a
 .done
 	ld a, 1
@@ -128,6 +150,51 @@ GBC_BuildPals:
 	ld a, 1
 	ld [wGBCPalDirty], a
 	ret
+
+GBC_PreVBlank::
+; from DelayFrame: mirror the transfers queued for this V-blank now, so their
+; attributes go out with the tiles; too close to V-blank, the tail does it
+	ldh a, [hOnCGB]
+	and a
+	ret z
+	ldh a, [rLCDC]
+	and LCDC_ON
+	ret z
+	ldh a, [rLY]
+	cp LY_VBLANK - 40
+	ret nc
+	di ; the stack is consistent while bank 2 is mapped
+	ld a, 2
+	ldh [rWBK], a
+	ld a, [wGBCOn]
+	and a
+	jr z, .done
+	ldh a, [hRedrawRowOrColumnMode]
+	and a
+	jr z, .noRowCol
+	call GBC_TailRowCol
+	ld hl, wGBCPre
+	set 0, [hl]
+.noRowCol
+	ldh a, [hVBlankCopyBGSource]
+	and a
+	jr z, .noCopy
+	call GBC_TailCopy
+	ld hl, wGBCPre
+	set 1, [hl]
+.noCopy
+	ldh a, [hAutoBGTransferEnabled]
+	and a
+	jr z, .done
+	ldh a, [hAutoBGTransferPortion]
+	inc a
+	call GBC_TailAuto
+	ld hl, wGBCPre
+	set 2, [hl]
+.done
+	ld a, 1
+	ldh [rWBK], a
+	reti ; ei
 
 GBC_WritePals:
 	xor a
@@ -322,16 +389,23 @@ GBC_SpritePals:
 	assert_table_length NUM_SPRITES
 
 GBC_FlushRows:
-; GDMA up to 8 dirty rows; hl = dirty range (count, first row),
+; GDMA up to wGBCBudget dirty rows; hl = dirty range (count, first row),
 ; b = HIGH(BG map), c = HIGH(shadow)
+	ld a, [wGBCBudget]
+	and a
+	ret z
+	ld d, a
 	ld a, [hli]
 	and a
 	ret z
-	cp 8 + 1
+	cp d
 	jr c, .ok
-	ld a, 8
+	ld a, d
 .ok
 	ld d, a
+	ld a, [wGBCBudget]
+	sub d
+	ld [wGBCBudget], a
 	ld a, [hl]
 	ld e, a
 	add d
