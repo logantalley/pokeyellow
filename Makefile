@@ -100,12 +100,9 @@ RGBASMFLAGS += -Q8 -P includes.asm
 ifeq ($(DEBUG),1)
 RGBASMFLAGS += -E
 endif
-# GBC palette options: `TRUE_YELLOW=1`, `CRYSTAL=1`, or both
+# GBC palette option: `TRUE_YELLOW=1`
 ifeq ($(TRUE_YELLOW),1)
 RGBASMFLAGS += -D _TRUE_YELLOW
-endif
-ifeq ($(CRYSTAL),1)
-RGBASMFLAGS += -D _CRYSTAL
 endif
 
 $(pokeyellow_debug_obj): RGBASMFLAGS += -D _DEBUG

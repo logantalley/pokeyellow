@@ -304,15 +304,6 @@ DeterminePaletteIDOutOfBattle:
 	predef IndexToPokedex
 	pop bc
 	ld a, [wPokedexNum]
-IF DEF(_CRYSTAL)
-	ld e, a
-	ldh a, [hOnCGB]
-	and a
-	ld a, e
-	jr z, .skipDexNumConversion
-	add PAL_CRYSTAL_MON - 1
-	ret
-ENDC
 .skipDexNumConversion
 	ld e, a
 	ld d, 0

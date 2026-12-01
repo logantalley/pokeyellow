@@ -277,9 +277,6 @@ INCLUDE "engine/items/town_map.asm"
 INCLUDE "engine/gfx/mon_icons.asm"
 INCLUDE "engine/events/in_game_trades.asm"
 INCLUDE "engine/gfx/palettes.asm"
-IF DEF(_CRYSTAL)
-SECTION "Save Menu", ROMX ; room for Crystal palettes
-ENDC
 INCLUDE "engine/menus/save.asm"
 
 

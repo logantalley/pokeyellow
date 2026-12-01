@@ -94,6 +94,3 @@ ELSE
 	RGB 31,31,31, 09,09,09, 31,21,00, 03,03,03 ; PAL_PIKACHUS_BEACH_TITLE
 ENDC
 	assert_table_length NUM_SGB_PALS
-IF DEF(_CRYSTAL)
-	INCLUDE "data/pokemon/crystal_palettes.asm" ; PAL_CRYSTAL_MON
-ENDC

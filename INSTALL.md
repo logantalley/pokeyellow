@@ -164,8 +164,6 @@ make RGBDS=rgbds-1.0.4/
 ```bash
 make tidy
 make TRUE_YELLOW=1            # Japanese cartridge's GBC boot ROM colors
-make CRYSTAL=1                # Pokémon colors from Crystal
-make TRUE_YELLOW=1 CRYSTAL=1  # both
 ```
 
 Run `make tidy` when switching options. These ROMs won't match the original checksum.
