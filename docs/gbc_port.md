@@ -24,5 +24,7 @@ byte-identical.
 3. Done: move animations. Each animation tile gets one of 8 attack palettes
    or its move's type color (pokered-gbc's per-tile maps). HP bars and mon
    pics keep Yellow's own GBC colors.
-4. Menus and screens: status, Pokédex, trade, town map, badges, slots.
+4. Done: menus and screens keep Yellow's own GBC colors. Any palette load
+   (`InitCGBPalettes`) turns the overworld colors off; returning to the
+   overworld turns them back on.
 5. Yellow-only: Pikachu's Beach, Surfing Pikachu, beach house.

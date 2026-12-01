@@ -754,6 +754,13 @@ SendSGBPackets:
 	jp SendSGBPacket
 
 InitCGBPalettes:
+IF DEF(_GBC)
+	push hl
+	push bc
+	farcall GBC_Off ; RunPaletteCommand turns the overworld back on
+	pop bc
+	pop hl
+ENDC
 	ld a, [hl]
 	and $f8
 	cp $20
@@ -1014,7 +1021,9 @@ ENDC
 
 _UpdateCGBPal_OBP::
 IF DEF(_GBC)
+	push bc ; farcall clobbers c
 	farcall GBC_UpdateOBP
+	pop bc
 	ret c
 ENDC
 	FOR index, NUM_ACTIVE_PALS

@@ -204,6 +204,8 @@ GBC_SpritePal::
 	push hl
 	ld l, a
 	ldh a, [hSpriteOffset2]
+	cp PIKACHU_SPRITE_INDEX << 4 ; following Pikachu has its own graphics
+	jr z, .pikachu
 	ld c, a
 	ld b, HIGH(wSpriteStateData1)
 	ld a, [bc] ; [x#SPRITESTATEDATA1_PICTUREID]
@@ -213,6 +215,12 @@ GBC_SpritePal::
 	ld hl, GBC_SpritePals - 1
 	add hl, bc
 	or [hl]
+	pop hl
+	ret
+
+.pikachu
+	ld a, l
+	or OBJ_YELLOW
 	pop hl
 	ret
 
@@ -605,6 +613,7 @@ GBC_PaletteCommand::
 	ld a, c
 	cp SET_PAL_OVERWORLD
 	jp z, GBC_LoadOverworld
+GBC_Off::
 	wram2_on
 	xor a
 	ld [wGBCOn], a
