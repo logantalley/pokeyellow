@@ -7,11 +7,11 @@ const status = document.getElementById('status');
 const logView = document.getElementById('log');
 
 function readOptions(data) {
-  const opts = { seed: data.get('seed').trim(), wild: {}, trainers: {} };
+  const opts = { seed: data.get('seed').trim() };
   for (const el of form.elements) {
     const [group, key] = el.name.split('.');
     if (!key) continue;
-    opts[group][key] = el.type === 'checkbox' ? el.checked : el.value;
+    (opts[group] ??= {})[key] = el.type === 'checkbox' ? el.checked : el.value;
   }
   if (!opts.seed) opts.seed = Math.random().toString(36).slice(2, 10);
   return opts;

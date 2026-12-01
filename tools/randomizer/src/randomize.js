@@ -7,12 +7,17 @@ import { loadSpecies, TYPE_NAMES } from './species.js';
 import { makePool, makePicker } from './pickers.js';
 import { readWild, writeWild } from './wild.js';
 import { readTrainers, writeTrainers, readSpecialMoves, writeSpecialMoves } from './trainers.js';
+import { loadMoves, STRUGGLE, GAME_BREAKING } from './moves.js';
+import { readMovesets, writeMovesets } from './movesets.js';
 
 export const DEFAULT_OPTIONS = {
   seed: '',
   wild: { mode: 'unchanged', similarStrength: false, typeThemed: false, noLegendaries: true },
   trainers: { mode: 'unchanged', similarStrength: false, noLegendaries: true },
+  moves: { mode: 'unchanged', noGameBreaking: true, guaranteeDamaging: true },
 };
+
+const SAME_TYPE_CHANCE = 0.5;
 
 const TYPES = Object.keys(TYPE_NAMES).map(Number);
 
@@ -24,6 +29,7 @@ export function randomize(romBytes, symText, options) {
   const log = [];
   if (opts.wild.mode !== 'unchanged') randomizeWild(rom, rng, species, opts.wild, log);
   if (opts.trainers.mode !== 'unchanged') randomizeTrainers(rom, rng, species, opts.trainers, log);
+  if (opts.moves.mode !== 'unchanged') randomizeMovesets(rom, rng, species, opts.moves, log);
   rom.fixChecksums();
   return { bytes: rom.bytes, log };
 }
@@ -109,4 +115,32 @@ function randomizeTrainers(rom, rng, species, o, log) {
     e.moves = kept;
   }
   writeSpecialMoves(rom, special);
+}
+
+// every level-1 and level-up move, no repeats per species; "sameType" draws
+// from the species' own types half the time
+function randomizeMovesets(rom, rng, species, o, log) {
+  const pool = loadMoves(rom).all.filter((m) => m.id !== STRUGGLE && !(o.noGameBreaking && GAME_BREAKING.has(m.id)));
+  const sets = readMovesets(rom, species);
+  for (const s of sets) {
+    const used = new Set();
+    const pickMove = (filter) => {
+      let cands = pool.filter((m) => !used.has(m.id) && filter(m));
+      if (o.mode === 'sameType' && rng.next() < SAME_TYPE_CHANCE) {
+        const own = cands.filter((m) => s.mon.types.includes(m.type));
+        if (own.length) cands = own;
+      }
+      const m = rng.pick(cands.length ? cands : pool.filter((x) => !used.has(x.id)));
+      used.add(m.id);
+      return m;
+    };
+    const slots = [...s.start, ...s.levelUp];
+    const names = slots.map((slot, i) => {
+      const m = pickMove(i === 0 && o.guaranteeDamaging ? (x) => x.damaging : () => true);
+      slot.move = m.id;
+      return `L${slot.level} ${m.name}`;
+    });
+    log.push(`moves ${s.mon.name}: ${names.join(', ')}`);
+  }
+  writeMovesets(rom, sets);
 }

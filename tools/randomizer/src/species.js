@@ -1,7 +1,9 @@
 // Species table: internal index -> dex number, name, types, BST.
 
+import { decodeText } from './text.js';
+
 const NUM_DEX = 151;
-const BASE_DATA_SIZE = 28;
+export const BASE_DATA_SIZE = 28;
 const NAME_LENGTH = 10;
 export const LEGENDARY_DEX = new Set([144, 145, 146, 150, 151]);
 
@@ -22,27 +24,11 @@ export function loadSpecies(rom) {
     const s = stats + (dex - 1) * BASE_DATA_SIZE;
     const bst = [1, 2, 3, 4, 5].reduce((sum, i) => sum + rom.u8(s + i), 0);
     const types = [...new Set([rom.u8(s + 6), rom.u8(s + 7)])];
-    all.push({ index, dex, bst, types, name: decodeName(rom, names + (index - 1) * NAME_LENGTH) });
+    all.push({ index, dex, bst, types, base: s, name: decodeText(rom, names + (index - 1) * NAME_LENGTH, NAME_LENGTH) });
   }
   return {
     all,
     byIndex: new Map(all.map((p) => [p.index, p])),
     isLegendary: (p) => LEGENDARY_DEX.has(p.dex),
   };
-}
-
-function decodeName(rom, off) {
-  let name = '';
-  for (let i = 0; i < NAME_LENGTH; i++) {
-    const c = rom.u8(off + i);
-    if (c === 0x50) break;
-    if (c >= 0x80 && c <= 0x99) name += String.fromCharCode(65 + c - 0x80);
-    else if (c === 0xef) name += '♂';
-    else if (c === 0xf5) name += '♀';
-    else if (c === 0xe8) name += '.';
-    else if (c === 0xe0) name += "'";
-    else if (c === 0xe3) name += '-';
-    else name += '?';
-  }
-  return name;
 }

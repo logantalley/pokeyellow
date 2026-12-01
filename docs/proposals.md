@@ -82,6 +82,9 @@ reimplemented here, not copied):
   3 rounds until there are at least 3.
 - **Type-themed areas:** one random type per area, re-rolled until the type
   has enough species.
+- **Movesets:** every level-1 and level-up move, keeping levels; optionally
+  biased to the species' own types, with a damaging first move and no Sonic
+  Boom or Dragon Rage.
 - **Trainers:** type-themed by group. Each gym leader and Elite Four member
   gets a distinct type, the rival keeps one type, and every other trainer gets
   a random type.
@@ -90,7 +93,7 @@ Tested by `node tools/randomizer/test/run.mjs pokeyellow.gbc pokeyellow.sym`,
 then in Chromium and PyBoy.
 
 Next steps:
-- Starters and gifts, items, TMs and movesets.
+- Starters and gifts, items, TMs.
 - Settings strings, and IPS/BPS output for sharing.
 
 ## 3. Configurable mascot (`make MASCOT=CLEFAIRY`)
