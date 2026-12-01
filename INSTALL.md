@@ -158,3 +158,20 @@ If you have different projects that require different versions of `rgbds`, it mi
 ```bash
 make RGBDS=rgbds-1.0.4/
 ```
+
+### Build with Japanese GBC colors
+
+By default, the Game Boy Color colors come from the international release (`CGBBasePalettes` in [data/sgb/sgb_palettes.asm](data/sgb/sgb_palettes.asm)). To use the colors from a Japanese Pokémon Yellow ROM instead, first extract them with:
+
+```bash
+python3 tools/jp_palettes.py path/to/japanese_yellow.gb
+```
+
+This fills in the `IF DEF(_JP_PALETTES)` branch of that table. If the ROM has no GBC palette table, add `--table sgb` to use its Super Game Boy colors. Then build with:
+
+```bash
+make tidy
+make JP_PALETTES=1
+```
+
+The resulting ROM will not match the original checksum.
