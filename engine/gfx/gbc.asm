@@ -881,7 +881,7 @@ GBC_TypeAttackPals:
 	db ATK_GRAY   ; BIRD
 	db ATK_GREEN  ; BUG
 	db ATK_PURPLE ; GHOST
-	ds FIRE - GHOST - 1, ATK_GRAY
+	ds FIRE - GHOST - 1, ATK_GRAY ; STEEL, unused
 	db ATK_RED    ; FIRE
 	db ATK_BLUE   ; WATER
 	db ATK_GREEN  ; GRASS
@@ -889,6 +889,10 @@ GBC_TypeAttackPals:
 	db ATK_PURPLE ; PSYCHIC_TYPE
 	db ATK_ICE    ; ICE
 	db ATK_BLUE   ; DRAGON
+IF DEF(_KEP)
+	db ATK_PURPLE ; DARK
+	db ATK_RED    ; FAIRY
+ENDC
 	assert_table_length NUM_TYPES
 
 GBC_AttackPals:
