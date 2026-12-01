@@ -1013,6 +1013,10 @@ ENDC
 	ret
 
 _UpdateCGBPal_OBP::
+IF DEF(_GBC)
+	farcall GBC_UpdateOBP
+	ret c
+ENDC
 	FOR index, NUM_ACTIVE_PALS
 		ld a, [wCGBBasePalPointers + index * 2]
 		ld e, a

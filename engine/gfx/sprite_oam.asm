@@ -69,6 +69,9 @@ ENDC
 	ld e, a
 	ld a, [de] ; [x#SPRITESTATEDATA2_GRASSPRIORITY]
 	and $80
+IF DEF(_GBC)
+	call GBC_SpritePal
+ENDC
 	ldh [hSpritePriority], a ; temp store sprite priority
 	pop de
 
@@ -121,9 +124,16 @@ ENDC
 	or [hl]
 .skipPriority
 	and $f0
+IF DEF(_GBC)
+	ld b, a
+	ldh a, [hSpritePriority]
+	and OAM_PALETTE
+	or b
+ELSE
 	bit B_OAM_PAL1, a
 	jr z, .spriteusesOBP0
 	or OAM_HIGH_PALS
+ENDC
 .spriteusesOBP0
 	ld [de], a
 	inc hl
