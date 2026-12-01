@@ -1,0 +1,25 @@
+# GBC colorization port (pokered-gbc → pokeyellow)
+
+Goal: per-tile overworld colors, per-NPC sprite colors and colored battle UI on
+GBC, like [pokered-gbc](https://github.com/drenn1/pokered-gbc) (`color/`, ~3.4k
+lines, 2017, no license file). Built behind `make GBC=1`; default build stays
+byte-identical.
+
+## Differences from pokered-gbc
+- pokered-gbc turns a DMG game into a GBC one: own VBlank palette buffers in
+  WRAM bank 2, hooks in ~17 engine files. Yellow is already GBC-native
+  (`CGBBasePalettes`, `wCGBPal`, `TranslatePalPacketToBGMapAttributes`), so
+  reuse its palette path and only add what's missing.
+- Tilesets: 18 of 19 shared tilesets are pixel-identical to pokered-gbc
+  (lobby differs in tile $5a), so `map_palette_assignments.asm` and
+  `map_palette_sets.asm` carry over. Exceptions: `overworld` (53 of 96 tiles
+  redrawn) and `beach_house` (new) need fresh assignments.
+
+## Milestones
+1. Overworld BG: 8 palettes per tileset; write VRAM bank 1 attributes from a
+   tile→palette table on full redraws, row/column scrolls and text boxes.
+2. Overworld sprites: per-NPC OBJ palettes (`color/sprites.asm`), including
+   Pikachu following.
+3. Battle: HP/EXP bars, type-colored move animations, mon/trainer pics.
+4. Menus and screens: status, Pokédex, trade, town map, badges, slots.
+5. Yellow-only: Pikachu's Beach, Surfing Pikachu, beach house.
