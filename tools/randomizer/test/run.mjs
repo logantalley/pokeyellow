@@ -6,6 +6,8 @@ import { loadSpecies } from '../src/species.js';
 import { readWild } from '../src/wild.js';
 import { readTrainers } from '../src/trainers.js';
 import { randomize } from '../src/randomize.js';
+import { loadMoves } from '../src/moves.js';
+import { readMovesets } from '../src/movesets.js';
 
 const [romPath, symPath] = process.argv.slice(2);
 const romBytes = readFileSync(romPath);
@@ -27,10 +29,18 @@ const lance = trainers.find((t) => t.label === 'LanceData');
 assert.equal(lance.party.at(-1).level, 62);
 assert.equal(species.byIndex.get(lance.party.at(-1).species).name, 'DRAGONITE');
 
+const moves = loadMoves(rom);
+assert.equal(moves.byId.get(0x55).name, 'THUNDERBOLT');
+const sets = readMovesets(rom, species);
+const bulba = sets.find((s) => s.mon.name === 'BULBASAUR');
+assert.deepEqual(bulba.start.map((m) => moves.byId.get(m.move).name), ['TACKLE', 'GROWL']);
+assert.deepEqual(bulba.levelUp.map((m) => [m.level, moves.byId.get(m.move).name]).slice(0, 2), [[7, 'LEECH SEED'], [13, 'VINE WHIP']]);
+
 const options = (wildMode, trainerMode, extra = {}) => ({
   seed: 'test',
   wild: { mode: wildMode, similarStrength: true, typeThemed: false, noLegendaries: true, ...extra },
   trainers: { mode: trainerMode, similarStrength: true, noLegendaries: true },
+  moves: { mode: wildMode === 'random' ? 'random' : 'sameType', noGameBreaking: true, guaranteeDamaging: true },
 });
 
 for (const [w, t] of [['random', 'random'], ['area1to1', 'typeThemed'], ['global1to1', 'random']]) {
@@ -47,6 +57,15 @@ for (const [w, t] of [['random', 'random'], ['area1to1', 'typeThemed'], ['global
     assert.ok(p, 'valid species');
     assert.ok(![144, 145, 146, 150, 151].includes(p.dex), 'no legendaries');
   }));
+  // movesets: same levels, no repeats, a damaging first move, no banned moves
+  readMovesets(out, species).forEach((s, i) => {
+    const all = [...s.start, ...s.levelUp];
+    const orig = [...sets[i].start, ...sets[i].levelUp];
+    assert.deepEqual(all.map((m) => m.level), orig.map((m) => m.level));
+    assert.equal(new Set(all.map((m) => m.move)).size, all.length, 'no repeated moves');
+    assert.ok(moves.byId.get(all[0].move).damaging, 'damaging first move');
+    assert.ok(all.every((m) => moves.byId.has(m.move) && ![0x31, 0x52, 0xa5].includes(m.move)));
+  });
   const tAfter = readTrainers(out);
   assert.equal(tAfter.length, trainers.length);
   if (w === 'area1to1') for (const area of after) {
@@ -57,6 +76,6 @@ for (const [w, t] of [['random', 'random'], ['area1to1', 'typeThemed'], ['global
       map.set(orig[j], s.species);
     });
   }
-  console.log(`${w}/${t}: ok, ${a.log.length} changes, e.g. ${a.log[0]} | ${a.log.find((l) => l.startsWith('BrockData'))}`);
+  console.log(`${w}/${t}: ok, ${a.log.length} changes, e.g. ${a.log[0]} | ${a.log.find((l) => l.startsWith('BrockData'))} | ${a.log.find((l) => l.startsWith('moves PIKACHU'))}`);
 }
 console.log(`${trainers.length} trainers, ${wild.length} wild tables`);

@@ -27,7 +27,7 @@
 <body>
 <main>
   <h1>Yellow Randomizer</h1>
-  <p class="lede">Randomizes wild Pokémon and trainer parties in a pokeyellow ROM in your browser, using Universal Pokemon Randomizer ZX's rules. Nothing is uploaded.</p>
+  <p class="lede">Randomizes wild Pokémon, trainer parties and movesets in a pokeyellow ROM in your browser, using Universal Pokemon Randomizer ZX's rules. Nothing is uploaded.</p>
 
   <form id="form">
     <fieldset>
@@ -63,6 +63,19 @@
       </label>
       <label><input type="checkbox" name="trainers.similarStrength"> Similar strength</label>
       <label><input type="checkbox" name="trainers.noLegendaries" checked> No legendaries</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Movesets</legend>
+      <label>Mode
+        <select name="moves.mode">
+          <option value="unchanged">Unchanged</option>
+          <option value="random">Random</option>
+          <option value="sameType">Random, prefer same type</option>
+        </select>
+      </label>
+      <label><input type="checkbox" name="moves.guaranteeDamaging" checked> First level-1 move does damage</label>
+      <label><input type="checkbox" name="moves.noGameBreaking" checked> No Sonic Boom or Dragon Rage</label>
     </fieldset>
 
     <button type="submit">Randomize</button><span id="status"></span>
