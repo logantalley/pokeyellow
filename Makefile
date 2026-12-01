@@ -100,9 +100,12 @@ RGBASMFLAGS += -Q8 -P includes.asm
 ifeq ($(DEBUG),1)
 RGBASMFLAGS += -E
 endif
-# Use Japanese GBC colors (see tools/jp_palettes.py) if `make` run with `JP_PALETTES=1`
-ifeq ($(JP_PALETTES),1)
-RGBASMFLAGS += -D _JP_PALETTES
+# GBC palette options: `TRUE_YELLOW=1`, `CRYSTAL=1`, or both
+ifeq ($(TRUE_YELLOW),1)
+RGBASMFLAGS += -D _TRUE_YELLOW
+endif
+ifeq ($(CRYSTAL),1)
+RGBASMFLAGS += -D _CRYSTAL
 endif
 
 $(pokeyellow_debug_obj): RGBASMFLAGS += -D _DEBUG
