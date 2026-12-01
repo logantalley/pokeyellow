@@ -2,16 +2,37 @@
 
 SECTION "rst0", ROM0[$0000]
 	rst $38
+IF DEF(_GBC) ; GBC_PreVBlank trampoline in the unused rst space
+GBC_PreVBlankFar::
+	push bc
+	push de
+	push hl
+	ld b, BANK(GBC_PreVBlank)
+	jr GBC_PreVBlankFar2
+ENDC
 
 	ds $08 - @, 0 ; unused
 
 SECTION "rst8", ROM0[$0008]
 	rst $38
+IF DEF(_GBC)
+GBC_PreVBlankFar2:
+	ld hl, GBC_PreVBlank
+	jr GBC_PreVBlankFar3
+ENDC
 
 	ds $10 - @, 0 ; unused
 
 SECTION "rst10", ROM0[$0010]
 	rst $38
+IF DEF(_GBC)
+GBC_PreVBlankFar3:
+	call Bankswitch
+	pop hl
+	pop de
+	pop bc
+	ret
+ENDC
 
 	ds $18 - @, 0 ; unused
 
