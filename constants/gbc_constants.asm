@@ -9,10 +9,13 @@ DEF wGBCPalDirty  EQU $d181 ; nonzero: write wGBCPalBuf next V-blank
 DEF wGBCRowCol    EQU $d182 ; hRedrawRowOrColumnMode seen this V-blank
 DEF wGBCCopy      EQU $d183 ; hVBlankCopyBGSource seen this V-blank
 DEF wGBCAuto      EQU $d184 ; hAutoBGTransferPortion seen this V-blank, +1
+DEF wGBCObjDirty  EQU $d185 ; nonzero: write wGBCObjBuf next V-blank
 DEF wGBCDirty0    EQU $d188 ; vBGMap0 rows needing attrs: count, first
 DEF wGBCDirty1    EQU $d18a ; vBGMap1 rows needing attrs: count, first
 DEF wGBCTmp       EQU $d18c ; 2
 DEF wGBCBuildPals EQU $d18e ; nonzero: rebuild wGBCPalBuf next V-blank
+DEF wGBCBuildObj  EQU $d18f ; nonzero: rebuild wGBCObjBuf next V-blank
+DEF wGBCObjBuf    EQU $d1c0 ; 8 OBJ palettes for the next V-blank
 DEF wGBCMap0      EQU $d400 ; 32x32 vBGMap0 attrs
 DEF wGBCMap1      EQU $d800 ; 32x32 vBGMap1 attrs
 ; $dc00-$dfff: the stack's range, left free
@@ -85,6 +88,19 @@ ASSERT HIGH(wGBCMap0) & %1000 == 0 && HIGH(wGBCMap1) & %1000
 	const MAP_PALETTE_3D    ; 3D
 	const MAP_PALETTE_3E    ; 3E
 	const MAP_PALETTE_3F    ; 3F
+
+; OBJ palettes (GBC_ObjPals)
+	const_def
+	const OBJ_RED
+	const OBJ_BLUE
+	const OBJ_GREEN
+	const OBJ_BROWN
+	const OBJ_YELLOW
+	const OBJ_PURPLE
+	const OBJ_PINK
+	const OBJ_GRAY
+
+DEF OVERWORLD_OBP0 EQU %11010000
 
 ; tile palette slots, named as in pokecrystal
 	const_def

@@ -19,8 +19,8 @@ byte-identical.
 1. Done: overworld BG, 8 palettes per tileset, town roofs. `engine/gfx/gbc.asm`
    keeps an attribute shadow per BG map in WRAM bank 2, mirrors each V-blank's
    tile transfers into it and GDMAs dirty rows the next V-blank.
-2. Overworld sprites: per-NPC OBJ palettes (`color/sprites.asm`), including
-   Pikachu following.
+2. Done: overworld sprites. Each sprite picture has one of 8 NPC palettes
+   (`GBC_SpritePals`), rebuilt through `rOBP0` so fades still work.
 3. Battle: HP/EXP bars, type-colored move animations, mon/trainer pics.
 4. Menus and screens: status, Pokédex, trade, town map, badges, slots.
 5. Yellow-only: Pikachu's Beach, Surfing Pikachu, beach house.
