@@ -11,6 +11,9 @@ DEF PHYSICAL EQU const_value
 	const BIRD         ; $06
 	const BUG          ; $07
 	const GHOST        ; $08
+IF DEF(_KEP)
+	const STEEL        ; $09
+ENDC
 
 DEF UNUSED_TYPES EQU const_value
 	const_next 20
@@ -24,5 +27,9 @@ DEF SPECIAL EQU const_value
 	const PSYCHIC_TYPE ; $18
 	const ICE          ; $19
 	const DRAGON       ; $1A
+IF DEF(_KEP)
+	const DARK         ; $1B
+	const FAIRY        ; $1C
+ENDC
 
 DEF NUM_TYPES EQU const_value

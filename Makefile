@@ -100,6 +100,10 @@ RGBASMFLAGS += -Q8 -P includes.asm
 ifeq ($(DEBUG),1)
 RGBASMFLAGS += -E
 endif
+# `KEP=1`: Kanto Expansion Pak content (docs/proposals.md §1)
+ifeq ($(KEP),1)
+RGBASMFLAGS += -D _KEP
+endif
 # GBC palette option: `TRUE_YELLOW=1`
 ifeq ($(TRUE_YELLOW),1)
 RGBASMFLAGS += -D _TRUE_YELLOW
