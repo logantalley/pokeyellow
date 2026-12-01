@@ -5,7 +5,7 @@ on:
     branches: [ master ]
   pull_request:
 
-# a new push supersedes queued runs (macOS runners are scarce)
+# a new push supersedes queued runs
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -69,39 +69,3 @@ jobs:
           cwd: "./symbols"
           add: "*.sym *.map"
           message: ${{ github.event.commits[0].message }}
-
-  build-macos:
-    runs-on: macos-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Checkout rgbds
-        uses: actions/checkout@v7
-        with:
-          path: rgbds
-          ref: ${{ env.rgbds_version }}
-          repository: gbdev/rgbds
-
-      - name: Install rgbds
-        working-directory: rgbds
-        run: |
-          brew install bison libpng pkg-config
-          export PATH="$(brew --prefix bison)/bin:$PATH"
-          sudo make -j$(sysctl -n hw.ncpu) install
-
-      - name: Remove rgbds
-        run: |
-          rm -rf rgbds
-
-      - name: Compare
-        if: ${{ github.repository_owner == 'pret' }}
-        run: |
-          make DEBUG=1 -j$(sysctl -n hw.ncpu) compare
-          .github/checkdiff.sh
-
-      - name: Make
-        if: ${{ github.repository_owner != 'pret' }}
-        run: |
-          make -j$(sysctl -n hw.ncpu)
-          .github/checkdiff.sh
