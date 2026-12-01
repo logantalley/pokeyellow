@@ -1,4 +1,7 @@
 PrepareOAMData::
+IF DEF(_GBC)
+	call GBC_VBlankTail
+ENDC
 ; Determine OAM data for currently visible
 ; sprites and write it to wShadowOAM.
 ; Yellow code has been changed to use registers more efficiently
