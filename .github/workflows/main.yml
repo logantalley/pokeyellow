@@ -5,6 +5,11 @@ on:
     branches: [ master ]
   pull_request:
 
+# a new push supersedes queued runs (macOS runners are scarce)
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   rgbds_version: v1.0.4
 
