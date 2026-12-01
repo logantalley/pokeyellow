@@ -16,6 +16,9 @@ DEF wGBCTmp       EQU $d18c ; 2
 DEF wGBCBuildPals EQU $d18e ; nonzero: rebuild wGBCPalBuf next V-blank
 DEF wGBCBuildObj  EQU $d18f ; nonzero: rebuild wGBCObjBuf next V-blank
 DEF wGBCObjBuf    EQU $d1c0 ; 8 OBJ palettes for the next V-blank
+DEF wGBCAnim      EQU $d186 ; nonzero: battle animation OBJ colors
+DEF wGBCAnimMap   EQU $d200 ; 256: battle animation OBJ palette per tile
+DEF wGBCAnimPals  EQU $d300 ; 8 battle animation OBJ palettes
 DEF wGBCMap0      EQU $d400 ; 32x32 vBGMap0 attrs
 DEF wGBCMap1      EQU $d800 ; 32x32 vBGMap1 attrs
 ; $dc00-$dfff: the stack's range, left free
@@ -101,6 +104,19 @@ ASSERT HIGH(wGBCMap0) & %1000 == 0 && HIGH(wGBCMap1) & %1000
 	const OBJ_GRAY
 
 DEF OVERWORLD_OBP0 EQU %11010000
+
+; battle animation OBJ palettes (GBC_AttackPals)
+	const_def
+	const ATK_GRAY
+	const ATK_BLUE
+	const ATK_RED
+	const ATK_BROWN
+	const ATK_YELLOW
+	const ATK_GREEN
+	const ATK_ICE
+	const ATK_PURPLE
+	const ATK_BY_TYPE ; wGBCAnimMap: color by move type
+	const ATK_KEEP    ; wGBCAnimMap: leave as is
 
 ; tile palette slots, named as in pokecrystal
 	const_def
