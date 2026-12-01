@@ -9,6 +9,11 @@ VBlank::
 	push af
 	xor a
 	ldh [rVBK], a ; reset vram bank to 0
+IF DEF(_GBC)
+	ld a, BANK(GBC_VBlank)
+	ld [rROMB], a
+	call GBC_VBlank
+ENDC
 
 	ldh a, [hLoadedROMBank]
 	ld [wVBlankSavedROMBank], a

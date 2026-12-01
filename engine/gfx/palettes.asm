@@ -7,6 +7,11 @@ _RunPaletteCommand:
 .not_default
 	cp SET_PAL_PARTY_MENU_HP_BARS
 	jp z, UpdatePartyMenuBlkPacket
+IF DEF(_GBC)
+	push af
+	ld de, .gbc
+	push de
+ENDC
 	ld l, a
 	ld h, 0
 	add hl, hl
@@ -18,6 +23,12 @@ _RunPaletteCommand:
 	ld de, SendSGBPackets
 	push de
 	jp hl
+IF DEF(_GBC)
+.gbc
+	pop af
+	ld c, a
+	farjp GBC_PaletteCommand
+ENDC
 
 SetPal_BattleBlack:
 	ld hl, PalPacket_Black
@@ -983,6 +994,10 @@ _UpdateCGBPal_BGP_CheckDMG::
 ; fall through
 
 _UpdateCGBPal_BGP::
+IF DEF(_GBC)
+	farcall GBC_UpdateBGP
+	ret c
+ENDC
 	FOR index, NUM_ACTIVE_PALS
 		ld a, [wCGBBasePalPointers + index * 2]
 		ld e, a

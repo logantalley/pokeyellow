@@ -16,8 +16,9 @@ byte-identical.
   redrawn) and `beach_house` (new) need fresh assignments.
 
 ## Milestones
-1. Overworld BG: 8 palettes per tileset; write VRAM bank 1 attributes from a
-   tile→palette table on full redraws, row/column scrolls and text boxes.
+1. Done: overworld BG, 8 palettes per tileset, town roofs. `engine/gfx/gbc.asm`
+   keeps an attribute shadow per BG map in WRAM bank 2, mirrors each V-blank's
+   tile transfers into it and GDMAs dirty rows the next V-blank.
 2. Overworld sprites: per-NPC OBJ palettes (`color/sprites.asm`), including
    Pikachu following.
 3. Battle: HP/EXP bars, type-colored move animations, mon/trainer pics.
