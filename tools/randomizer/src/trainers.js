@@ -18,13 +18,13 @@ export function readTrainers(rom) {
     for (let o = start, n = 0; o < end; n++) {
       const party = [];
       if (rom.u8(o) === 0xff) {
-        for (o++; rom.u8(o); o += 2) party.push({ level: rom.u8(o), off: o + 1, species: rom.u8(o + 1) });
+        for (o++; rom.u8(o); o += 2) party.push({ level: rom.u8(o), off: o + 1, species: rom.u8(o + 1), orig: rom.u8(o + 1) });
       } else {
         const level = rom.u8(o++);
-        for (; rom.u8(o); o++) party.push({ level, off: o, species: rom.u8(o) });
+        for (; rom.u8(o); o++) party.push({ level, off: o, species: rom.u8(o), orig: rom.u8(o) });
       }
       o++;
-      trainers.push({ label, number: n, group: groupOf(label), party });
+      trainers.push({ label, cls: c + 1, number: n, group: groupOf(label), party });
     }
   });
   return trainers;
@@ -44,4 +44,27 @@ function safeOffset(rom, name) {
 
 export function writeTrainers(rom, trainers) {
   for (const t of trainers) for (const p of t.party) rom.set8(p.off, p.species);
+}
+
+// SpecialTrainerMoves: "class, number, (slot, move slot, move)..., 0", ends with $FF
+export function readSpecialMoves(rom) {
+  const entries = [];
+  for (let o = rom.symOffset('SpecialTrainerMoves'); rom.u8(o) !== 0xff; o++) {
+    const e = { cls: rom.u8(o), number: rom.u8(o + 1) - 1, moves: [] };
+    for (o += 2; rom.u8(o); o += 3) e.moves.push({ slot: rom.u8(o) - 1, pos: rom.u8(o + 1) - 1, move: rom.u8(o + 2) });
+    entries.push(e);
+  }
+  return entries;
+}
+
+// rewrite in place; the table only shrinks
+export function writeSpecialMoves(rom, entries) {
+  let o = rom.symOffset('SpecialTrainerMoves');
+  for (const e of entries.filter((x) => x.moves.length)) {
+    rom.set8(o++, e.cls);
+    rom.set8(o++, e.number + 1);
+    for (const m of e.moves) for (const v of [m.slot + 1, m.pos + 1, m.move]) rom.set8(o++, v);
+    rom.set8(o++, 0);
+  }
+  rom.set8(o, 0xff);
 }

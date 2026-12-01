@@ -91,8 +91,6 @@ then in Chromium and PyBoy.
 
 Next steps:
 - Starters and gifts, items, TMs and movesets.
-- `SpecialTrainerMoves`: Yellow's custom gym-leader movesets are keyed by party
-  slot, so they should be cleared when species change.
 - Settings strings, and IPS/BPS output for sharing.
 
 ## 3. Configurable mascot (`make MASCOT=CLEFAIRY`)
