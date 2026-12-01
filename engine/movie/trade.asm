@@ -176,8 +176,7 @@ LoadTradingGFXAndMonNames:
 	ld [wUpdateSpritesEnabled], a
 	ld hl, wStatusFlags5
 	set BIT_NO_TEXT_DELAY, [hl]
-	ld a, [wOnSGB]
-	and a
+	sgb_shades
 	ld a, $e4 ; non-SGB OBP0
 	jr z, .next
 	ld a, $f0 ; SGB OBP0

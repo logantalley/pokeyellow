@@ -563,8 +563,7 @@ AnimationShakeScreenHorizontallySlow:
 	ret
 
 SetAnimationPalette:
-	ld a, [wOnSGB]
-	and a
+	sgb_shades
 	ld a, $e4
 	jr z, .notSGB
 	ld a, $f0
@@ -1007,8 +1006,7 @@ CallWithTurnFlipped:
 AnimationFlashScreenLong:
 	ld a, 3 ; cycle through the palettes 3 times
 	ld [wFlashScreenLongCounter], a
-	ld a, [wOnSGB] ; running on SGB?
-	and a
+	sgb_shades
 	ld hl, FlashScreenLongMonochrome
 	jr z, .loop
 	ld hl, FlashScreenLongSGB
@@ -1131,8 +1129,7 @@ AnimationUnusedPalette4:
 	lb bc, $40, $40
 
 SetAnimationBGPalette:
-	ld a, [wOnSGB]
-	and a
+	sgb_shades
 	ld a, b
 	jr z, .next
 	ld a, c
