@@ -21,10 +21,10 @@ MACRO? dbsprite
 	db (\2 * TILE_WIDTH) % $100 + \4, (\1 * TILE_WIDTH) % $100 + \3, \5, \6
 ENDM
 
-; nz if SGB shading; TRUE_YELLOW: z on GBC too
+; nz if SGB shading; TRUE_YELLOW/CRYSTAL: z on GBC too
 MACRO sgb_shades
 	ld a, [wOnSGB]
-IF DEF(_TRUE_YELLOW)
+IF DEF(_TRUE_YELLOW) || DEF(_CRYSTAL)
 	and a
 	jr z, .done\@
 	ldh a, [hOnCGB]
