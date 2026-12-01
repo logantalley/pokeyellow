@@ -21,6 +21,8 @@ byte-identical.
    tile transfers into it and GDMAs dirty rows the next V-blank.
 2. Done: overworld sprites. Each sprite picture has one of 8 NPC palettes
    (`GBC_SpritePals`), rebuilt through `rOBP0` so fades still work.
-3. Battle: HP/EXP bars, type-colored move animations, mon/trainer pics.
+3. Done: move animations. Each animation tile gets one of 8 attack palettes
+   or its move's type color (pokered-gbc's per-tile maps). HP bars and mon
+   pics keep Yellow's own GBC colors.
 4. Menus and screens: status, Pokédex, trade, town map, badges, slots.
 5. Yellow-only: Pikachu's Beach, Surfing Pikachu, beach house.
