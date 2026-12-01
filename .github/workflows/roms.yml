@@ -21,6 +21,10 @@ jobs:
             flags: CRYSTAL=1
           - name: true_yellow_crystal
             flags: TRUE_YELLOW=1 CRYSTAL=1
+          - name: gbc
+            flags: GBC=1
+          - name: gbc_crystal
+            flags: GBC=1 CRYSTAL=1
     steps:
       - uses: actions/checkout@v7
 

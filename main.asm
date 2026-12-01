@@ -277,8 +277,8 @@ INCLUDE "engine/items/town_map.asm"
 INCLUDE "engine/gfx/mon_icons.asm"
 INCLUDE "engine/events/in_game_trades.asm"
 INCLUDE "engine/gfx/palettes.asm"
-IF DEF(_CRYSTAL)
-SECTION "Save Menu", ROMX ; room for Crystal palettes
+IF DEF(_CRYSTAL) || DEF(_GBC)
+SECTION "Save Menu", ROMX ; room in bank $1C
 ENDC
 INCLUDE "engine/menus/save.asm"
 
@@ -426,3 +426,7 @@ INCLUDE "engine/pikachu/pikachu_emotions.asm"
 INCLUDE "engine/pikachu/pikachu_movement.asm"
 INCLUDE "engine/pikachu/pikachu_pic_animation.asm"
 INCLUDE "engine/debug/debug_menu.asm"
+
+IF DEF(_GBC)
+INCLUDE "engine/gfx/gbc.asm"
+ENDC
