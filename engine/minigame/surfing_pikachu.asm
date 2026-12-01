@@ -274,8 +274,7 @@ SurfingPikachuMinigame_LoadGFXAndLayout:
 	ret
 
 SurfingPikachuMinigame_SetBGPals:
-	ld a, [wOnSGB]
-	and a
+	sgb_shades
 	jr nz, .sgb
 	ldpal a, SHADE_BLACK, SHADE_LIGHT, SHADE_WHITE, SHADE_WHITE
 	ldh [rBGP], a
