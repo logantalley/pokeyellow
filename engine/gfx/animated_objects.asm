@@ -257,7 +257,11 @@ SetCurrentAnimatedObjectOAMAttributes:
 	and OAM_XFLIP | OAM_YFLIP | OAM_PRIO
 	ld b, a
 	ld a, [hl]
+IF DEF(_GBC)
+	and OAM_PAL1 | OAM_PALETTE
+ELSE
 	and OAM_PAL1
+ENDC
 	or b
 	bit B_OAM_PAL1, a
 	ret z

@@ -1,3 +1,5 @@
+DEF SURFPIKA_PAL EQU DEF(_GBC) ; GBC: OBJ palette 1, red cheeks
+
 SurfingPikachuOAMData:
 ; entries correspond to SURFPIKA_OAMSET_* constants (see constants/sprite_anim_constants.asm)
 	table_width 3
@@ -45,15 +47,15 @@ SurfingPikachuOAMData:
 
 .OAMData_SurfingPikachu:
 	db 9
-	db -12, -12, $00, 0
-	db -12,  -4, $01, 0
-	db -12,   4, $02, 0
-	db  -4, -12, $10, 0
-	db  -4,  -4, $11, 0
-	db  -4,   4, $12, 0
-	db   4, -12, $20, 0
-	db   4,  -4, $21, 0
-	db   4,   4, $22, 0
+	db -12, -12, $00, SURFPIKA_PAL
+	db -12,  -4, $01, SURFPIKA_PAL
+	db -12,   4, $02, SURFPIKA_PAL
+	db  -4, -12, $10, SURFPIKA_PAL
+	db  -4,  -4, $11, SURFPIKA_PAL
+	db  -4,   4, $12, SURFPIKA_PAL
+	db   4, -12, $20, 0 ; surfboard
+	db   4,  -4, $21, 0 ; surfboard
+	db   4,   4, $22, 0 ; surfboard
 
 .OAMData_AnnouncedText:
 	db 12
