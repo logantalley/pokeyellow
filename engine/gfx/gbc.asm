@@ -15,9 +15,19 @@ GBC_VBlank::
 	ld a, [wGBCOn]
 	and a
 	jr z, .done
+; one of these per V-blank, so the vanilla transfers still fit
 	ld a, [wGBCPalDirty]
 	and a
-	call nz, GBC_WritePals
+	jr z, .noPals
+	call GBC_WritePals
+	jr .record
+.noPals
+	ld a, [wGBCObjDirty]
+	and a
+	jr z, .noObjPals
+	call GBC_WriteObjPals
+	jr .record
+.noObjPals
 	ld a, 1
 	ldh [rVBK], a
 	ld hl, wGBCDirty0
@@ -28,6 +38,7 @@ GBC_VBlank::
 	call GBC_FlushRows
 	xor a
 	ldh [rVBK], a
+.record
 	ldh a, [hRedrawRowOrColumnMode]
 	ld [wGBCRowCol], a
 	ldh a, [hVBlankCopyBGSource]
@@ -72,6 +83,9 @@ GBC_VBlankTail::
 	ld a, [wGBCBuildPals]
 	and a
 	call nz, GBC_BuildPals
+	ld a, [wGBCBuildObj]
+	and a
+	call nz, GBC_BuildObjPals
 .done
 	ld a, 1
 	ldh [rWBK], a
@@ -122,11 +136,182 @@ GBC_WritePals:
 	ldh [rBGPI], a
 	ld hl, wGBCPalBuf
 	ld c, LOW(rBGPD)
+	jr GBC_WritePalData
+
+GBC_WriteObjPals:
+	xor a
+	ld [wGBCObjDirty], a
+	ld a, OBPI_AUTOINC
+	ldh [rOBPI], a
+	ld hl, wGBCObjBuf
+	ld c, LOW(rOBPD)
+GBC_WritePalData:
 	REPT 8 * PAL_SIZE
 		ld a, [hli]
 		ldh [c], a
 	ENDR
 	ret
+
+GBC_BuildObjPals:
+; wGBCObjBuf = GBC_ObjPals; a shade other than the overworld's usual
+; rOBP0 shade (during fades) uses that shade's color instead
+	xor a
+	ld [wGBCBuildObj], a
+	ld hl, GBC_ObjPals
+	ld de, wGBCObjBuf
+	ld c, 8
+.pal
+	ldh a, [rOBP0]
+	ld b, a
+	FOR i, PAL_COLORS
+		ld a, b
+		and %11
+		cp (OVERWORLD_OBP0 >> (2 * i)) & %11
+		jr nz, .shade{d:i}
+		ld a, i
+.shade{d:i}
+		push hl
+		add a
+		add l
+		ld l, a
+		jr nc, .noCarry{d:i}
+		inc h
+.noCarry{d:i}
+		ld a, [hli]
+		ld [de], a
+		inc e
+		ld a, [hl]
+		ld [de], a
+		inc e
+		pop hl
+		srl b
+		srl b
+	ENDR
+	ld a, l
+	add PAL_SIZE
+	ld l, a
+	jr nc, .next
+	inc h
+.next
+	dec c
+	jr nz, .pal
+	ld a, 1
+	ld [wGBCObjDirty], a
+	ret
+
+GBC_SpritePal::
+; a |= OBJ palette for the sprite at hSpriteOffset2; preserves de, hl
+	push hl
+	ld l, a
+	ldh a, [hSpriteOffset2]
+	ld c, a
+	ld b, HIGH(wSpriteStateData1)
+	ld a, [bc] ; [x#SPRITESTATEDATA1_PICTUREID]
+	ld c, a
+	ld b, 0
+	ld a, l
+	ld hl, GBC_SpritePals - 1
+	add hl, bc
+	or [hl]
+	pop hl
+	ret
+
+GBC_ObjPals:
+; after pokecrystal's NPC palettes
+	RGB 31,31,31, 31,19,10, 31,07,01, 00,00,00 ; red
+	RGB 31,31,31, 31,19,10, 10,09,31, 00,00,00 ; blue
+	RGB 31,31,31, 31,19,10, 07,23,03, 00,00,00 ; green
+	RGB 31,31,31, 31,19,10, 15,10,03, 00,00,00 ; brown
+	RGB 31,31,31, 31,26,02, 30,08,02, 00,00,00 ; yellow
+	RGB 31,31,31, 31,19,10, 20,06,28, 00,00,00 ; purple
+	RGB 31,31,31, 31,19,10, 31,12,20, 00,00,00 ; pink
+	RGB 31,31,31, 24,24,24, 13,13,13, 00,00,00 ; gray
+
+GBC_SpritePals:
+	table_width 1
+	db OBJ_RED    ; SPRITE_RED
+	db OBJ_BLUE   ; SPRITE_BLUE
+	db OBJ_BROWN  ; SPRITE_OAK
+	db OBJ_BLUE   ; SPRITE_YOUNGSTER
+	db OBJ_RED    ; SPRITE_MONSTER
+	db OBJ_PINK   ; SPRITE_COOLTRAINER_F
+	db OBJ_GREEN  ; SPRITE_COOLTRAINER_M
+	db OBJ_PINK   ; SPRITE_LITTLE_GIRL
+	db OBJ_RED    ; SPRITE_BIRD
+	db OBJ_BROWN  ; SPRITE_MIDDLE_AGED_MAN
+	db OBJ_BROWN  ; SPRITE_GAMBLER
+	db OBJ_BLUE   ; SPRITE_SUPER_NERD
+	db OBJ_PINK   ; SPRITE_GIRL
+	db OBJ_BROWN  ; SPRITE_HIKER
+	db OBJ_PURPLE ; SPRITE_BEAUTY
+	db OBJ_BLUE   ; SPRITE_GENTLEMAN
+	db OBJ_GREEN  ; SPRITE_DAISY
+	db OBJ_BROWN  ; SPRITE_BIKER
+	db OBJ_BLUE   ; SPRITE_SAILOR
+	db OBJ_GRAY   ; SPRITE_COOK
+	db OBJ_GREEN  ; SPRITE_BIKE_SHOP_CLERK
+	db OBJ_BROWN  ; SPRITE_MR_FUJI
+	db OBJ_BROWN  ; SPRITE_GIOVANNI
+	db OBJ_GRAY   ; SPRITE_ROCKET
+	db OBJ_PURPLE ; SPRITE_CHANNELER
+	db OBJ_GRAY   ; SPRITE_WAITER
+	db OBJ_PINK   ; SPRITE_SILPH_WORKER_F
+	db OBJ_RED    ; SPRITE_MIDDLE_AGED_WOMAN
+	db OBJ_BROWN  ; SPRITE_BRUNETTE_GIRL
+	db OBJ_RED    ; SPRITE_LANCE
+	db OBJ_RED    ; SPRITE_UNUSED_RED_1
+	db OBJ_GRAY   ; SPRITE_SCIENTIST
+	db OBJ_RED    ; SPRITE_ROCKER
+	db OBJ_BLUE   ; SPRITE_SWIMMER
+	db OBJ_GREEN  ; SPRITE_SAFARI_ZONE_WORKER
+	db OBJ_BLUE   ; SPRITE_GYM_GUIDE
+	db OBJ_BROWN  ; SPRITE_GRAMPS
+	db OBJ_BLUE   ; SPRITE_CLERK
+	db OBJ_GREEN  ; SPRITE_FISHING_GURU
+	db OBJ_PURPLE ; SPRITE_GRANNY
+	db OBJ_PINK   ; SPRITE_NURSE
+	db OBJ_PINK   ; SPRITE_LINK_RECEPTIONIST
+	db OBJ_BROWN  ; SPRITE_SILPH_PRESIDENT
+	db OBJ_GRAY   ; SPRITE_SILPH_WORKER_M
+	db OBJ_BROWN  ; SPRITE_WARDEN
+	db OBJ_BLUE   ; SPRITE_CAPTAIN
+	db OBJ_GREEN  ; SPRITE_FISHER
+	db OBJ_PURPLE ; SPRITE_KOGA
+	db OBJ_BLUE   ; SPRITE_GUARD
+	db OBJ_RED    ; SPRITE_UNUSED_RED_2
+	db OBJ_RED    ; SPRITE_MOM
+	db OBJ_BROWN  ; SPRITE_BALDING_GUY
+	db OBJ_BLUE   ; SPRITE_LITTLE_BOY
+	db OBJ_RED    ; SPRITE_UNUSED_RED_3
+	db OBJ_GREEN  ; SPRITE_GAMEBOY_KID
+	db OBJ_PINK   ; SPRITE_FAIRY
+	db OBJ_PURPLE ; SPRITE_AGATHA
+	db OBJ_BROWN  ; SPRITE_BRUNO
+	db OBJ_RED    ; SPRITE_LORELEI
+	db OBJ_BLUE   ; SPRITE_SEEL
+	db OBJ_YELLOW ; SPRITE_PIKACHU
+	db OBJ_BLUE   ; SPRITE_OFFICER_JENNY
+	db OBJ_YELLOW ; SPRITE_SANDSHREW
+	db OBJ_GREEN  ; SPRITE_ODDISH
+	db OBJ_GREEN  ; SPRITE_BULBASAUR
+	db OBJ_PINK   ; SPRITE_JIGGLYPUFF
+	db OBJ_PINK   ; SPRITE_CLEFAIRY
+	db OBJ_PINK   ; SPRITE_CHANSEY
+	db OBJ_RED    ; SPRITE_JESSIE
+	db OBJ_BLUE   ; SPRITE_JAMES
+	db OBJ_RED    ; SPRITE_POKE_BALL
+	db OBJ_GRAY   ; SPRITE_FOSSIL
+	db OBJ_GRAY   ; SPRITE_BOULDER
+	db OBJ_GRAY   ; SPRITE_PAPER
+	db OBJ_RED    ; SPRITE_POKEDEX
+	db OBJ_GRAY   ; SPRITE_CLIPBOARD
+	db OBJ_BLUE   ; SPRITE_SNORLAX
+	db OBJ_GRAY   ; SPRITE_UNUSED_OLD_AMBER
+	db OBJ_GRAY   ; SPRITE_OLD_AMBER
+	db OBJ_BROWN  ; SPRITE_UNUSED_GAMBLER_ASLEEP_1
+	db OBJ_BROWN  ; SPRITE_UNUSED_GAMBLER_ASLEEP_2
+	db OBJ_BROWN  ; SPRITE_GAMBLER_ASLEEP
+	assert_table_length NUM_SPRITES
 
 GBC_FlushRows:
 ; GDMA up to 8 dirty rows; hl = dirty range (count, first row),
@@ -427,8 +612,25 @@ GBC_PaletteCommand::
 	wram2_off
 	ret
 
+GBC_UpdateOBP::
+; carry: the overworld OBJ palettes will be rebuilt
+	ldh a, [rOBP0]
+	ld [wLastOBP0], a
+	ldh a, [rOBP1]
+	ld [wLastOBP1], a
+	wram2_on
+	ld a, [wGBCOn]
+	ld [wGBCBuildObj], a
+	ld b, a
+	wram2_off
+	ld a, b
+	add $ff
+	ret
+
 GBC_UpdateBGP::
 ; carry: the overworld BG palettes will be rebuilt
+	ldh a, [rBGP]
+	ld [wLastBGP], a
 	wram2_on
 	ld a, [wGBCOn]
 	ld [wGBCBuildPals], a
@@ -528,6 +730,7 @@ GBC_LoadOverworld:
 	ld a, 1
 	ld [wGBCOn], a
 	ld [wGBCBuildPals], a
+	ld [wGBCBuildObj], a
 	wram2_off
 	jp GBC_RefreshMap0
 
