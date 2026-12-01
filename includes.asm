@@ -60,3 +60,7 @@ INCLUDE "constants/mascot_constants.asm"
 IF DEF(_YELLOW_VC)
 INCLUDE "vc/pokeyellow.constants.asm"
 ENDC
+
+IF DEF(_GBC)
+INCLUDE "constants/gbc_constants.asm"
+ENDC

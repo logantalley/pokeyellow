@@ -165,6 +165,9 @@ make RGBDS=rgbds-1.0.4/
 make tidy
 make TRUE_YELLOW=1            # Japanese cartridge's GBC boot ROM colors
 make MASCOT=CLEFAIRY          # another starter (follower graphics are still Pikachu's)
+make CRYSTAL=1                # Pokémon colors from Crystal
+make TRUE_YELLOW=1 CRYSTAL=1  # both
+make GBC=1                    # per-tile overworld colors (see docs/gbc_port.md)
 ```
 
 Run `make tidy` when switching options. These ROMs won't match the original checksum.
