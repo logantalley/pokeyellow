@@ -100,6 +100,10 @@ RGBASMFLAGS += -Q8 -P includes.asm
 ifeq ($(DEBUG),1)
 RGBASMFLAGS += -E
 endif
+# GBC palette option: `TRUE_YELLOW=1`
+ifeq ($(TRUE_YELLOW),1)
+RGBASMFLAGS += -D _TRUE_YELLOW
+endif
 
 $(pokeyellow_debug_obj): RGBASMFLAGS += -D _DEBUG
 $(pokeyellow_vc_obj):    RGBASMFLAGS += -D _YELLOW_VC

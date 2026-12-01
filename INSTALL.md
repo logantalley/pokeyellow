@@ -158,3 +158,12 @@ If you have different projects that require different versions of `rgbds`, it mi
 ```bash
 make RGBDS=rgbds-1.0.4/
 ```
+
+### GBC palette options
+
+```bash
+make tidy
+make TRUE_YELLOW=1            # Japanese cartridge's GBC boot ROM colors
+```
+
+Run `make tidy` when switching options. These ROMs won't match the original checksum.

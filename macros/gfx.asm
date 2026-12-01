@@ -20,3 +20,16 @@ MACRO? dbsprite
 ; x tile, y tile, x pixel, y pixel, vtile offset, attributes
 	db (\2 * TILE_WIDTH) % $100 + \4, (\1 * TILE_WIDTH) % $100 + \3, \5, \6
 ENDM
+
+; nz if SGB shading; TRUE_YELLOW: z on GBC too
+MACRO sgb_shades
+	ld a, [wOnSGB]
+IF DEF(_TRUE_YELLOW)
+	and a
+	jr z, .done\@
+	ldh a, [hOnCGB]
+	xor TRUE
+.done\@
+ENDC
+	and a
+ENDM

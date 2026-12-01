@@ -46,6 +46,12 @@ SuperPalettes:
 CGBBasePalettes:
 ; entries correspond to PAL_* constants
 	table_width 2 * 4
+IF DEF(_TRUE_YELLOW)
+; GBC boot ROM colors for the Japanese cartridge
+	REPT NUM_SGB_PALS
+		RGB 31,31,31, 31,31,00, 31,00,00, 00,00,00
+	ENDR
+ELSE
 	RGB 31,31,31, 16,31,04, 11,23,31, 03,03,03 ; PAL_ROUTE
 	RGB 31,31,31, 23,17,31, 11,23,31, 03,03,03 ; PAL_PALLET
 	RGB 31,31,31, 19,31,00, 11,23,31, 03,03,03 ; PAL_VIRIDIAN
@@ -86,4 +92,5 @@ CGBBasePalettes:
 	RGB 31,31,31, 31,31,00, 11,23,31, 03,03,03 ; PAL_PIKACHUS_BEACH
 	RGB 31,31,31, 31,18,00, 19,07,01, 03,03,03 ; PAL_PIKACHU_PORTRAIT
 	RGB 31,31,31, 09,09,09, 31,21,00, 03,03,03 ; PAL_PIKACHUS_BEACH_TITLE
+ENDC
 	assert_table_length NUM_SGB_PALS
