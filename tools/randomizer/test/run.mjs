@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { Rom } from '../src/rom.js';
 import { loadSpecies } from '../src/species.js';
 import { readWild } from '../src/wild.js';
-import { readTrainers } from '../src/trainers.js';
+import { readTrainers, readSpecialMoves } from '../src/trainers.js';
 import { randomize } from '../src/randomize.js';
 
 const [romPath, symPath] = process.argv.slice(2);
@@ -26,6 +26,10 @@ assert.deepEqual(brock.party.map((p) => species.byIndex.get(p.species).name), ['
 const lance = trainers.find((t) => t.label === 'LanceData');
 assert.equal(lance.party.at(-1).level, 62);
 assert.equal(species.byIndex.get(lance.party.at(-1).species).name, 'DRAGONITE');
+
+const special = readSpecialMoves(rom);
+const brockMoves = special.find((e) => e.cls === brock.cls && e.number === 0);
+assert.deepEqual(brockMoves.moves.map((m) => [m.slot, m.pos]), [[1, 2], [1, 3]]); // Onix: Bind, Bide
 
 const options = (wildMode, trainerMode, extra = {}) => ({
   seed: 'test',
@@ -49,6 +53,12 @@ for (const [w, t] of [['random', 'random'], ['area1to1', 'typeThemed'], ['global
   }));
   const tAfter = readTrainers(out);
   assert.equal(tAfter.length, trainers.length);
+  // custom moves survive only on unchanged party slots
+  for (const e of readSpecialMoves(out)) {
+    const t = tAfter.find((x) => x.cls === e.cls && x.number === e.number);
+    const orig = trainers.find((x) => x.cls === e.cls && x.number === e.number);
+    for (const m of e.moves) assert.equal(t.party[m.slot].species, orig.party[m.slot].species, 'custom moves on unchanged slots');
+  }
   if (w === 'area1to1') for (const area of after) {
     const orig = before[after.indexOf(area)].slots.map((s) => s.species);
     const map = new Map();
