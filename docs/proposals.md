@@ -85,6 +85,9 @@ reimplemented here, not copied):
 - **Movesets:** every level-1 and level-up move, keeping levels; optionally
   biased to the species' own types, with a damaging first move and no Sonic
   Boom or Dragon Rage.
+- **TMs:** TM01-TM50 get distinct moves (HMs stay); compatibility random
+  (50%), same-type biased (90% own type, 50% Normal, 25% other) or full, with
+  HM compatibility kept by default so no one gets stuck.
 - **Trainers:** type-themed by group. Each gym leader and Elite Four member
   gets a distinct type, the rival keeps one type, and every other trainer gets
   a random type.
@@ -93,7 +96,7 @@ Tested by `node tools/randomizer/test/run.mjs pokeyellow.gbc pokeyellow.sym`,
 then in Chromium and PyBoy.
 
 Next steps:
-- Starters and gifts, items, TMs.
+- Starters and gifts, items.
 - Settings strings, and IPS/BPS output for sharing.
 
 ## 3. Configurable mascot (`make MASCOT=CLEFAIRY`)

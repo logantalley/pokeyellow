@@ -27,7 +27,7 @@
 <body>
 <main>
   <h1>Yellow Randomizer</h1>
-  <p class="lede">Randomizes wild Pokémon, trainer parties and movesets in a pokeyellow ROM in your browser, using Universal Pokemon Randomizer ZX's rules. Nothing is uploaded.</p>
+  <p class="lede">Randomizes wild Pokémon, trainer parties, movesets and TMs in a pokeyellow ROM in your browser, using Universal Pokemon Randomizer ZX's rules. Nothing is uploaded.</p>
 
   <form id="form">
     <fieldset>
@@ -76,6 +76,26 @@
       </label>
       <label><input type="checkbox" name="moves.guaranteeDamaging" checked> First level-1 move does damage</label>
       <label><input type="checkbox" name="moves.noGameBreaking" checked> No Sonic Boom or Dragon Rage</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>TMs and HMs</legend>
+      <label>TM moves
+        <select name="tms.moves">
+          <option value="unchanged">Unchanged</option>
+          <option value="random">Random (HMs stay)</option>
+        </select>
+      </label>
+      <label>Compatibility
+        <select name="tms.compat">
+          <option value="unchanged">Unchanged</option>
+          <option value="random">Random</option>
+          <option value="sameType">Random, prefer same type</option>
+          <option value="full">Every Pokémon learns every TM</option>
+        </select>
+      </label>
+      <label><input type="checkbox" name="tms.keepHMs" checked> Keep HM compatibility (avoids getting stuck)</label>
+      <label><input type="checkbox" name="tms.noGameBreaking" checked> No Sonic Boom or Dragon Rage TMs</label>
     </fieldset>
 
     <button type="submit">Randomize</button><span id="status"></span>
