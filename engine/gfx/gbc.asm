@@ -604,11 +604,12 @@ GBC_PaletteCommand::
 	ret z
 	ld a, c
 	cp SET_PAL_OVERWORLD
-	jr z, GBC_LoadOverworld
+	jp z, GBC_LoadOverworld
 	wram2_on
 	xor a
 	ld [wGBCOn], a
 	ld [wGBCPalDirty], a
+	ld [wGBCAnim], a
 	wram2_off
 	ret
 
@@ -622,10 +623,205 @@ GBC_UpdateOBP::
 	ld a, [wGBCOn]
 	ld [wGBCBuildObj], a
 	ld b, a
+	ld a, [wGBCAnim]
+	ld e, a
 	wram2_off
+	ld a, e
+	and a
+	jr nz, GBC_WriteAttackPals
 	ld a, b
 	add $ff
 	ret
+
+GBC_LoadAnimPals::
+; battle animation tiles are loading
+	ldh a, [hOnCGB]
+	and a
+	ret z
+	ld a, [wWhichBattleAnimTileset]
+	cp 1
+	ld hl, GBC_MoveAnim1Pals
+	jr z, .gotMap
+	ld hl, GBC_MoveAnim0Pals
+.gotMap
+	ld de, wGBCAnimMap
+	ld c, $80
+	call GBC_Copy
+	ld hl, .keep
+	ld c, $80
+	call GBC_Fill
+	wram2_on
+	ld a, 1
+	ld [wGBCAnim], a
+	wram2_off
+	jr GBC_WriteAttackPals
+
+.keep
+	db ATK_KEEP
+
+GBC_WriteAttackPals:
+; OBJ palettes = GBC_AttackPals through rOBP0; carry
+	ld hl, GBC_AttackPals
+	ld de, wGBCAnimPals
+	wram2_on ; the stack is consistent while bank 2 is mapped
+	ld c, 8
+.pal
+	ldh a, [rOBP0]
+	ld b, a
+	REPT PAL_COLORS
+		push hl
+		ld a, b
+		and %11
+		add a
+		add l
+		ld l, a
+		jr nc, :+
+		inc h
+:
+		ld a, [hli]
+		ld [de], a
+		inc e
+		ld a, [hl]
+		ld [de], a
+		inc e
+		pop hl
+		srl b
+		srl b
+	ENDR
+	ld a, l
+	add PAL_SIZE
+	ld l, a
+	jr nc, :+
+	inc h
+:
+	dec c
+	jr nz, .pal
+	ldh a, [rLCDC]
+	and LCDC_ON
+	jr z, .write
+.waitVBlank
+	ldh a, [rLY]
+	cp LY_VBLANK
+	jr nz, .waitVBlank
+.write
+	ld a, OBPI_AUTOINC
+	ldh [rOBPI], a
+	ld hl, wGBCAnimPals
+	ld c, LOW(rOBPD)
+	REPT 8 * PAL_SIZE
+		ld a, [hli]
+		ldh [c], a
+	ENDR
+	wram2_off
+	scf
+	ret
+
+GBC_ColorAnimOAM::
+; color battle animation OBJs in wShadowOAM by tile
+	ldh a, [hOnCGB]
+	and a
+	ret z
+	ld a, [wAnimationID]
+	ld b, a
+	ld a, GRASS
+	ld hl, GBC_AnimTypeOverrides
+.override
+	ld c, [hl]
+	inc hl
+	inc c
+	jr z, .turnType
+	dec c
+	ld a, [hli]
+	ld e, a
+	ld a, c
+	cp b
+	ld a, e
+	jr nz, .override
+	jr .gotType
+.turnType
+	ldh a, [hWhoseTurn]
+	and a
+	ld a, [wPlayerMoveType]
+	jr z, .gotType
+	ld a, [wEnemyMoveType]
+.gotType
+	ld e, a
+	ld d, 0
+	ld hl, GBC_TypeAttackPals
+	add hl, de
+	ld d, [hl]
+	ld hl, wShadowOAM + OAMA_TILEID
+	ld b, HIGH(wGBCAnimMap)
+.loop
+	ld c, [hl]
+	inc hl
+	wram2_on
+	ld a, [bc]
+	ld e, a
+	wram2_off
+	ld a, e
+	cp ATK_KEEP
+	jr z, .next
+	cp ATK_BY_TYPE
+	jr nz, .gotPal
+	ld a, d
+.gotPal
+	ld e, a
+	ld a, [hl]
+	and ~OAM_PALETTE
+	or e
+	ld [hl], a
+.next
+	ld a, l
+	add OBJ_SIZE - 1
+	ld l, a
+	cp LOW(wShadowOAM + OAM_SIZE + OAMA_TILEID)
+	jr nz, .loop
+	ret
+
+GBC_AnimTypeOverrides:
+; move, type whose color it uses
+	db ABSORB,     GRASS ; also Leech Seed
+	db STUN_SPORE, ELECTRIC
+	db SOLARBEAM,  ELECTRIC
+	db TRI_ATTACK, ELECTRIC
+	db -1
+
+GBC_TypeAttackPals:
+	table_width 1
+	db ATK_GRAY   ; NORMAL
+	db ATK_GRAY   ; FIGHTING
+	db ATK_GRAY   ; FLYING
+	db ATK_PURPLE ; POISON
+	db ATK_BROWN  ; GROUND
+	db ATK_BROWN  ; ROCK
+	db ATK_GRAY   ; BIRD
+	db ATK_GREEN  ; BUG
+	db ATK_PURPLE ; GHOST
+	ds FIRE - GHOST - 1, ATK_GRAY
+	db ATK_RED    ; FIRE
+	db ATK_BLUE   ; WATER
+	db ATK_GREEN  ; GRASS
+	db ATK_YELLOW ; ELECTRIC
+	db ATK_PURPLE ; PSYCHIC_TYPE
+	db ATK_ICE    ; ICE
+	db ATK_BLUE   ; DRAGON
+	assert_table_length NUM_TYPES
+
+GBC_AttackPals:
+	RGB 31,31,31, 25,25,25, 13,13,13, 00,00,00 ; gray
+	RGB 31,31,31, 08,12,31, 01,04,31, 00,00,00 ; blue
+	RGB 31,31,31, 31,19,10, 31,07,01, 00,00,00 ; red
+	RGB 31,31,31, 20,14,00, 10,06,00, 00,00,00 ; brown
+	RGB 31,31,31, 29,29,05, 19,19,00, 00,00,00 ; yellow
+	RGB 31,31,31, 13,31,07, 02,24,02, 00,00,00 ; green
+	RGB 31,31,31, 00,20,26, 09,22,30, 00,00,00 ; ice
+	RGB 31,31,31, 16,00,20, 12,00,13, 00,00,00 ; purple
+
+GBC_MoveAnim0Pals:
+	INCBIN "data/gbc/move_anim_0_pals.bin"
+GBC_MoveAnim1Pals:
+	INCBIN "data/gbc/move_anim_1_pals.bin"
 
 GBC_UpdateBGP::
 ; carry: the overworld BG palettes will be rebuilt
