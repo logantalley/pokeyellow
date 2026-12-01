@@ -6,7 +6,7 @@ import { makeRng } from './rng.js';
 import { loadSpecies, TYPE_NAMES } from './species.js';
 import { makePool, makePicker } from './pickers.js';
 import { readWild, writeWild } from './wild.js';
-import { readTrainers, writeTrainers } from './trainers.js';
+import { readTrainers, writeTrainers, readSpecialMoves, writeSpecialMoves } from './trainers.js';
 import { loadMoves, STRUGGLE, GAME_BREAKING } from './moves.js';
 import { readMovesets, writeMovesets } from './movesets.js';
 
@@ -106,6 +106,15 @@ function randomizeTrainers(rom, rng, species, o, log) {
     }
   }
   writeTrainers(rom, trainers);
+  // custom moves are keyed by party slot: keep them only where the species stayed
+  const special = readSpecialMoves(rom);
+  for (const e of special) {
+    const t = trainers.find((x) => x.cls === e.cls && x.number === e.number);
+    const kept = e.moves.filter((m) => t?.party[m.slot]?.species === t?.party[m.slot]?.orig);
+    if (kept.length < e.moves.length) log.push(`${t?.label ?? `class${e.cls}`} #${e.number + 1}: dropped ${e.moves.length - kept.length} custom moves`);
+    e.moves = kept;
+  }
+  writeSpecialMoves(rom, special);
 }
 
 // every level-1 and level-up move, no repeats per species; "sameType" draws

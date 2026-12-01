@@ -4,6 +4,9 @@ A browser tool that randomizes wild Pokémon, trainer parties and movesets in a
 pokeyellow ROM, following Universal Pokemon Randomizer ZX's rules. See
 `docs/proposals.md` §2.
 
+Yellow's custom trainer moves (`SpecialTrainerMoves`) are keyed by party slot,
+so they are kept only on slots whose species didn't change.
+
 ```bash
 make                                   # or any option build; keep the .sym
 python3 -m http.server -d tools/randomizer
