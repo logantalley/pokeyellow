@@ -100,6 +100,11 @@ RGBASMFLAGS += -Q8 -P includes.asm
 ifeq ($(DEBUG),1)
 RGBASMFLAGS += -E
 endif
+# `MASCOT=CLEFAIRY`: another species as the starter that follows you
+ifdef MASCOT
+RGBASMFLAGS += -D MASCOT=$(MASCOT)
+endif
+# GBC palette option: `TRUE_YELLOW=1`
 # GBC palette options: `TRUE_YELLOW=1`, `CRYSTAL=1`, `GBC=1`
 ifeq ($(TRUE_YELLOW),1)
 RGBASMFLAGS += -D _TRUE_YELLOW
