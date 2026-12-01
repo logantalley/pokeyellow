@@ -571,7 +571,7 @@ AnimationShakeScreenHorizontallySlow:
 	ret
 
 SetAnimationPalette:
-	sgb_shades
+	sgb_obj_shades
 	ld a, $e4
 	jr z, .notSGB
 	ld a, $f0

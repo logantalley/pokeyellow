@@ -27,4 +27,5 @@ byte-identical.
 4. Done: menus and screens keep Yellow's own GBC colors. Any palette load
    (`InitCGBPalettes`) turns the overworld colors off; returning to the
    overworld turns them back on.
-5. Yellow-only: Pikachu's Beach, Surfing Pikachu, beach house.
+5. Done: the beach house has hand-made tile colors. Pikachu's Beach and
+   Surfing Pikachu keep Yellow's own GBC colors.
