@@ -96,7 +96,7 @@ ASSERT HIGH(wGBCMap0) & %1000 == 0 && HIGH(wGBCMap1) & %1000
 	const OBJ_GREEN
 	const OBJ_BROWN
 	const OBJ_YELLOW
-	const OBJ_PURPLE
+	const OBJ_PLAYER
 	const OBJ_PINK
 	const OBJ_GRAY
 
