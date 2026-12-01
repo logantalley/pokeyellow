@@ -1,0 +1,62 @@
+// node tools/randomizer/test/run.mjs pokeyellow.gbc pokeyellow.sym
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import { Rom } from '../src/rom.js';
+import { loadSpecies } from '../src/species.js';
+import { readWild } from '../src/wild.js';
+import { readTrainers } from '../src/trainers.js';
+import { randomize } from '../src/randomize.js';
+
+const [romPath, symPath] = process.argv.slice(2);
+const romBytes = readFileSync(romPath);
+const sym = readFileSync(symPath, 'utf8');
+const rom = new Rom(romBytes, sym);
+const species = loadSpecies(rom);
+
+// tables read as in the disassembly
+assert.equal(species.all.length, 151);
+assert.equal(species.byIndex.get(0x54).name, 'PIKACHU');
+const wild = readWild(rom);
+const route1 = wild.find((a) => a.map === 12 && a.kind === 'grass');
+assert.deepEqual(route1.slots.map((s) => [s.level, species.byIndex.get(s.species).name]).slice(0, 3),
+  [[3, 'PIDGEY'], [4, 'PIDGEY'], [2, 'RATTATA']]);
+const trainers = readTrainers(rom);
+const brock = trainers.find((t) => t.label === 'BrockData');
+assert.deepEqual(brock.party.map((p) => species.byIndex.get(p.species).name), ['GEODUDE', 'ONIX']);
+const lance = trainers.find((t) => t.label === 'LanceData');
+assert.equal(lance.party.at(-1).level, 62);
+assert.equal(species.byIndex.get(lance.party.at(-1).species).name, 'DRAGONITE');
+
+const options = (wildMode, trainerMode, extra = {}) => ({
+  seed: 'test',
+  wild: { mode: wildMode, similarStrength: true, typeThemed: false, noLegendaries: true, ...extra },
+  trainers: { mode: trainerMode, similarStrength: true, noLegendaries: true },
+});
+
+for (const [w, t] of [['random', 'random'], ['area1to1', 'typeThemed'], ['global1to1', 'random']]) {
+  const a = randomize(romBytes, sym, options(w, t));
+  const b = randomize(romBytes, sym, options(w, t));
+  assert.deepEqual(a.bytes, b.bytes, 'same seed, same ROM');
+  const out = new Rom(a.bytes, sym);
+  // only species bytes change, levels and structure stay
+  const before = readWild(rom), after = readWild(out);
+  assert.equal(after.length, before.length);
+  after.forEach((area, i) => area.slots.forEach((s, j) => {
+    assert.equal(s.level, before[i].slots[j].level);
+    const p = species.byIndex.get(s.species);
+    assert.ok(p, 'valid species');
+    assert.ok(![144, 145, 146, 150, 151].includes(p.dex), 'no legendaries');
+  }));
+  const tAfter = readTrainers(out);
+  assert.equal(tAfter.length, trainers.length);
+  if (w === 'area1to1') for (const area of after) {
+    const orig = before[after.indexOf(area)].slots.map((s) => s.species);
+    const map = new Map();
+    area.slots.forEach((s, j) => {
+      if (map.has(orig[j])) assert.equal(map.get(orig[j]), s.species, 'area 1-to-1');
+      map.set(orig[j], s.species);
+    });
+  }
+  console.log(`${w}/${t}: ok, ${a.log.length} changes, e.g. ${a.log[0]} | ${a.log.find((l) => l.startsWith('BrockData'))}`);
+}
+console.log(`${trainers.length} trainers, ${wild.length} wild tables`);

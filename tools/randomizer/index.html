@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yellow Randomizer</title>
+<style>
+  :root { --bg: #fffdf2; --fg: #222; --muted: #666; --card: #fff; --line: #e4dfc8; --accent: #c99a00; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #17160f; --fg: #eee; --muted: #aaa; --card: #211f15; --line: #3a3622; --accent: #f2c200; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 24px 16px; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  p.lede { color: var(--muted); margin: 0 0 20px; }
+  fieldset { border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 12px 16px; margin: 0 0 16px; }
+  legend { font-weight: 600; padding: 0 4px; }
+  label { display: block; margin: 6px 0; }
+  select, input[type=text] { max-width: 100%; font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--fg); }
+  button { font: inherit; font-weight: 600; padding: 8px 16px; border: 0; border-radius: 6px; background: var(--accent); color: #222; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  #status { color: var(--muted); margin-left: 8px; }
+  pre { max-height: 240px; overflow: auto; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px; font-size: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Yellow Randomizer</h1>
+  <p class="lede">Randomizes wild Pokémon and trainer parties in a pokeyellow ROM in your browser, using Universal Pokemon Randomizer ZX's rules. Nothing is uploaded.</p>
+
+  <form id="form">
+    <fieldset>
+      <legend>Files</legend>
+      <label>ROM (.gbc) <input type="file" name="rom" accept=".gbc,.gb" required></label>
+      <label>Symbols (.sym from the same build) <input type="file" name="sym" accept=".sym" required></label>
+      <label>Seed <input type="text" name="seed" placeholder="random"></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Wild Pokémon</legend>
+      <label>Mode
+        <select name="wild.mode">
+          <option value="unchanged">Unchanged</option>
+          <option value="random">Random</option>
+          <option value="area1to1">Area 1-to-1</option>
+          <option value="global1to1">Global 1-to-1</option>
+        </select>
+      </label>
+      <label><input type="checkbox" name="wild.similarStrength"> Similar strength</label>
+      <label><input type="checkbox" name="wild.typeThemed"> Type-themed areas</label>
+      <label><input type="checkbox" name="wild.noLegendaries" checked> No legendaries</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Trainers</legend>
+      <label>Mode
+        <select name="trainers.mode">
+          <option value="unchanged">Unchanged</option>
+          <option value="random">Random</option>
+          <option value="typeThemed">Type-themed (gyms and Elite Four keep one type)</option>
+        </select>
+      </label>
+      <label><input type="checkbox" name="trainers.similarStrength"> Similar strength</label>
+      <label><input type="checkbox" name="trainers.noLegendaries" checked> No legendaries</label>
+    </fieldset>
+
+    <button type="submit">Randomize</button><span id="status"></span>
+  </form>
+  <pre id="log" hidden></pre>
+</main>
+<script type="module" src="./src/ui.js"></script>
+</body>
+</html>
