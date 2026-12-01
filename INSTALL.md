@@ -164,6 +164,7 @@ make RGBDS=rgbds-1.0.4/
 ```bash
 make tidy
 make TRUE_YELLOW=1            # Japanese cartridge's GBC boot ROM colors
+make MASCOT=CLEFAIRY          # another starter (follower graphics are still Pikachu's)
 ```
 
 Run `make tidy` when switching options. These ROMs won't match the original checksum.
