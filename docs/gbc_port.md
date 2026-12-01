@@ -17,8 +17,11 @@ byte-identical.
 
 ## Milestones
 1. Done: overworld BG, 8 palettes per tileset, town roofs. `engine/gfx/gbc.asm`
-   keeps an attribute shadow per BG map in WRAM bank 2, mirrors each V-blank's
-   tile transfers into it and GDMAs dirty rows the next V-blank.
+   keeps an attribute shadow per BG map in WRAM bank 2. `DelayFrame` mirrors
+   the tile transfers queued for the coming V-blank into it (through a
+   trampoline in the unused rst space), so dirty rows GDMA out with their
+   tiles; if it runs too close to V-blank, the V-blank tail mirrors them a
+   frame late instead.
 2. Done: overworld sprites. Each sprite picture has one of 8 NPC palettes
    (`GBC_SpritePals`), rebuilt through `rOBP0` so fades still work.
 3. Done: move animations. Each animation tile gets one of 8 attack palettes
