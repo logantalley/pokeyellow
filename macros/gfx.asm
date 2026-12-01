@@ -21,10 +21,10 @@ MACRO? dbsprite
 	db (\2 * TILE_WIDTH) % $100 + \4, (\1 * TILE_WIDTH) % $100 + \3, \5, \6
 ENDM
 
-; nz if SGB shading; TRUE_YELLOW: z on GBC too
-MACRO sgb_shades
+; nz if SGB shading; z on GBC too if \1 (the Japanese cartridge runs as DMG)
+MACRO sgb_shades_if
 	ld a, [wOnSGB]
-IF DEF(_TRUE_YELLOW)
+IF \1
 	and a
 	jr z, .done\@
 	ldh a, [hOnCGB]
@@ -33,3 +33,8 @@ IF DEF(_TRUE_YELLOW)
 ENDC
 	and a
 ENDM
+
+; BG shading
+DEF sgb_shades EQUS "sgb_shades_if DEF(_TRUE_YELLOW)"
+; OBJ shading: colored move animations and trade sprites
+DEF sgb_obj_shades EQUS "sgb_shades_if DEF(_TRUE_YELLOW) || DEF(_CRYSTAL) || DEF(_GBC)"

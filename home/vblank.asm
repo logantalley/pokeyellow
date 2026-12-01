@@ -9,6 +9,11 @@ VBlank::
 	push af
 	xor a
 	ldh [rVBK], a ; reset vram bank to 0
+IF DEF(_GBC)
+	ld a, BANK(GBC_VBlank)
+	ld [rROMB], a
+	call GBC_VBlank
+ENDC
 
 	ldh a, [hLoadedROMBank]
 	ld [wVBlankSavedROMBank], a
@@ -88,6 +93,9 @@ DelayFrame::
 
 DEF NOT_VBLANKED EQU 1
 
+IF DEF(_GBC)
+	call GBC_PreVBlankFar
+ENDC
 	ld a, NOT_VBLANKED
 	ldh [hVBlankOccurred], a
 .halt

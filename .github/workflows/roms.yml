@@ -1,0 +1,53 @@
+name: ROMs
+
+on:
+  push:
+  workflow_dispatch:
+
+env:
+  rgbds_version: v1.0.4
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - name: default
+            flags: ""
+          - name: true_yellow
+            flags: TRUE_YELLOW=1
+          - name: crystal
+            flags: CRYSTAL=1
+          - name: true_yellow_crystal
+            flags: TRUE_YELLOW=1 CRYSTAL=1
+          - name: gbc
+            flags: GBC=1
+          - name: gbc_crystal
+            flags: GBC=1 CRYSTAL=1
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/checkout@v7
+        with:
+          path: rgbds
+          ref: ${{ env.rgbds_version }}
+          repository: gbdev/rgbds
+
+      - name: Install rgbds
+        working-directory: rgbds
+        run: |
+          sudo apt-get update
+          sudo apt-get install -yq bison libpng-dev pkg-config
+          sudo make -j$(nproc) install
+
+      - name: Make
+        run: |
+          rm -rf rgbds
+          make -j$(nproc) yellow ${{ matrix.flags }}
+          mv pokeyellow.gbc pokeyellow_${{ matrix.name }}.gbc
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pokeyellow_${{ matrix.name }}
+          path: pokeyellow_${{ matrix.name }}.gbc

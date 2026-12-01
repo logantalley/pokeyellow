@@ -7,6 +7,11 @@ _RunPaletteCommand:
 .not_default
 	cp SET_PAL_PARTY_MENU_HP_BARS
 	jp z, UpdatePartyMenuBlkPacket
+IF DEF(_GBC)
+	push af
+	ld de, .gbc
+	push de
+ENDC
 	ld l, a
 	ld h, 0
 	add hl, hl
@@ -18,6 +23,12 @@ _RunPaletteCommand:
 	ld de, SendSGBPackets
 	push de
 	jp hl
+IF DEF(_GBC)
+.gbc
+	pop af
+	ld c, a
+	farjp GBC_PaletteCommand
+ENDC
 
 SetPal_BattleBlack:
 	ld hl, PalPacket_Black
@@ -304,6 +315,15 @@ DeterminePaletteIDOutOfBattle:
 	predef IndexToPokedex
 	pop bc
 	ld a, [wPokedexNum]
+IF DEF(_CRYSTAL)
+	ld e, a
+	ldh a, [hOnCGB]
+	and a
+	ld a, e
+	jr z, .skipDexNumConversion
+	add PAL_CRYSTAL_MON - 1
+	ret
+ENDC
 .skipDexNumConversion
 	ld e, a
 	ld d, 0
@@ -734,6 +754,13 @@ SendSGBPackets:
 	jp SendSGBPacket
 
 InitCGBPalettes:
+IF DEF(_GBC)
+	push hl
+	push bc
+	farcall GBC_Off ; RunPaletteCommand turns the overworld back on
+	pop bc
+	pop hl
+ENDC
 	ld a, [hl]
 	and $f8
 	cp $20
@@ -974,6 +1001,10 @@ _UpdateCGBPal_BGP_CheckDMG::
 ; fall through
 
 _UpdateCGBPal_BGP::
+IF DEF(_GBC)
+	farcall GBC_UpdateBGP
+	ret c
+ENDC
 	FOR index, NUM_ACTIVE_PALS
 		ld a, [wCGBBasePalPointers + index * 2]
 		ld e, a
@@ -989,6 +1020,12 @@ _UpdateCGBPal_BGP::
 	ret
 
 _UpdateCGBPal_OBP::
+IF DEF(_GBC)
+	push bc ; farcall clobbers c
+	farcall GBC_UpdateOBP
+	pop bc
+	ret c
+ENDC
 	FOR index, NUM_ACTIVE_PALS
 		ld a, [wCGBBasePalPointers + index * 2]
 		ld e, a

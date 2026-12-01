@@ -103,10 +103,20 @@ endif
 # `KEP=1`: Kanto Expansion Pak content (docs/proposals.md §1)
 ifeq ($(KEP),1)
 RGBASMFLAGS += -D _KEP
+# `MASCOT=CLEFAIRY`: another species as the starter that follows you
+ifdef MASCOT
+RGBASMFLAGS += -D MASCOT=$(MASCOT)
 endif
 # GBC palette option: `TRUE_YELLOW=1`
+# GBC palette options: `TRUE_YELLOW=1`, `CRYSTAL=1`, `GBC=1`
 ifeq ($(TRUE_YELLOW),1)
 RGBASMFLAGS += -D _TRUE_YELLOW
+endif
+ifeq ($(CRYSTAL),1)
+RGBASMFLAGS += -D _CRYSTAL
+endif
+ifeq ($(GBC),1)
+RGBASMFLAGS += -D _GBC
 endif
 
 $(pokeyellow_debug_obj): RGBASMFLAGS += -D _DEBUG

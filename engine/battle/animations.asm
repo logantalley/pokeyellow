@@ -158,6 +158,11 @@ DrawFrameBlock:
 	cp c
 	jp nz, .loop ; go back up if there are more tiles to draw
 ; after drawing tiles
+IF DEF(_GBC)
+	push de
+	farcall GBC_ColorAnimOAM
+	pop de
+ENDC
 	ld a, [wFBMode]
 	cp FRAMEBLOCKMODE_02
 	jr z, .advanceFrameBlockDestAddr ; skip delay and don't clean OAM buffer
@@ -373,6 +378,9 @@ GetSubanimationTransform2:
 
 ; loads tile patterns for battle animations
 LoadMoveAnimationTiles:
+IF DEF(_GBC)
+	farcall GBC_LoadAnimPals
+ENDC
 	ld a, [wWhichBattleAnimTileset]
 	add a
 	add a
@@ -563,7 +571,7 @@ AnimationShakeScreenHorizontallySlow:
 	ret
 
 SetAnimationPalette:
-	sgb_shades
+	sgb_obj_shades
 	ld a, $e4
 	jr z, .notSGB
 	ld a, $f0
