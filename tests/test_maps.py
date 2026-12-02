@@ -23,10 +23,7 @@ MAPS = maps()
 RST38 = 0x38  # every rst vector is unused: executing $0038 means a crash
 
 # DX bugs these tests found, fixed separately; strict, so a fix shows up
-KNOWN = {
-    ('polished_yellow_dx', 'SILPH_CO_4F'):
-        'V-blank overrun: the last 2 tiles of a row redraw are dropped',
-}
+KNOWN = {}
 
 
 def bg_hash(e):
@@ -84,6 +81,18 @@ def test_map(pallet, request, mapid, const, name, warps, width, height):
         assert mismatches(e) == 0, 'tiles with the wrong GBC palette'
     img = e.pb.screen.image.convert('RGB')
     h = bg_hash(e)
+    # then walk: rows and columns redrawn as the screen scrolls
+    for direction in ['down', 'up', 'left', 'right']:
+        e.step(direction, 2)
+        e.wait(20)
+        if e['wCurMap'] != mapid or e['wIsInBattle'] or e.crashes:
+            break  # warped or a battle: the checks above don't apply
+        if e.tilemap()[12 * 20] == 0x79:
+            break  # text (a trainer saw us): letters print over several frames
+        assert not stale_tiles(e), f'walking {direction}: VRAM tiles differ from the screen buffer'
+        if 'dx' in e.name:
+            assert mismatches(e) == 0, f'walking {direction}: tiles with the wrong GBC palette'
+    assert not e.crashes, 'crashed (rst $38)'
     e.new_hashes[const] = h
     old = e.hashes.get(const)
     if old and old != h and not os.environ.get('UPDATE_GOLDEN'):
