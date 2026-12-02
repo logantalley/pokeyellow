@@ -1,5 +1,7 @@
 ; GBC=1 colorization (palette data from pokered-gbc)
 
+DEF GBC_WHITE EQU $7fff ; RGB 31,31,31
+
 ; WRAM bank 2
 DEF wGBCTilePals  EQU $d000 ; 256: BG palette per tile ID
 DEF wGBCPals      EQU $d100 ; 8 BG palettes, undarkened
@@ -13,8 +15,10 @@ DEF wGBCObjDirty  EQU $d185 ; nonzero: write wGBCObjBuf next V-blank
 DEF wGBCDirty0    EQU $d188 ; vBGMap0 rows needing attrs: count, first
 DEF wGBCDirty1    EQU $d18a ; vBGMap1 rows needing attrs: count, first
 DEF wGBCTmp       EQU $d18c ; 2
-DEF wGBCPre       EQU $d187 ; transfers GBC_PreVBlank already mirrored: bit 0 row/col, 1 copy, 2 auto
+DEF wGBCPre       EQU $d187 ; transfers GBC_PreVBlank already mirrored: bit 0 row/col, 1 copy, 2 auto; bit 3: it ran
 DEF wGBCBudget    EQU $d190 ; rows left to GDMA this V-blank
+DEF wGBCHeld      EQU $d191 ; V-blanks in a row whose auto BG transfer was held back
+DEF wGBCHeldAuto  EQU $d192 ; nonzero: re-enable the auto BG transfer in the tail
 DEF wGBCBuildPals EQU $d18e ; nonzero: rebuild wGBCPalBuf next V-blank
 DEF wGBCBuildObj  EQU $d18f ; nonzero: rebuild wGBCObjBuf next V-blank
 DEF wGBCObjBuf    EQU $d1c0 ; 8 OBJ palettes for the next V-blank

@@ -2,7 +2,11 @@ NamePointers::
 ; entries correspond to *_NAME constants
 	dw MonsterNames
 	dw MoveNames
+IF DEF(_GBC)
+	dw NULL ; unused; dropped for room in bank 1
+ELSE
 	dw UnusedBadgeNames
+ENDC
 	dw ItemNames
 	dw wPartyMonOT ; player's OT names list
 	dw wEnemyMonOT ; enemy's OT names list
