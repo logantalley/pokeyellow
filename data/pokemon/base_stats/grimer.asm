@@ -19,4 +19,4 @@
 	     FIRE_BLAST,   REST,         EXPLOSION,    SUBSTITUTE
 	; end
 
-	db 0 ; padding
+	pic_bank GrimerPicFront, GrimerPicBack

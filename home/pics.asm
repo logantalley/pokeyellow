@@ -8,6 +8,23 @@ UncompressMonSprite::
 	ld [wSpriteInputPtr], a    ; fetch sprite input pointer
 	ld a, [hl]
 	ld [wSpriteInputPtr+1], a
+IF DEF(_KEP)
+; base stats hold each mon's pic bank; the fossils and the ghost have none
+	ld a, [wCurPartySpecies]
+	ld b, a
+	cp FOSSIL_KABUTOPS
+	ld a, BANK(FossilKabutopsPic)
+	jr z, .GotBank
+	ld a, b
+	cp FOSSIL_AERODACTYL
+	jr z, .pics5
+	cp MON_GHOST
+	ld a, [wMonHPicBank]
+	jr nz, .GotBank
+.pics5
+	ld a, BANK(FossilAerodactylPic)
+	ASSERT BANK(FossilAerodactylPic) == BANK(GhostPic)
+ELSE
 ; define (by index number) the bank that a pokemon's image is in
 ; index = FOSSIL_KABUTOPS: bank $B
 ;       index < $1F:       bank $9 ("Pics 1")
@@ -37,6 +54,7 @@ UncompressMonSprite::
 	ld a, BANK("Pics 4")
 	jr c, .GotBank
 	ld a, BANK("Pics 5")
+ENDC
 .GotBank
 	jp UncompressSpriteData
 

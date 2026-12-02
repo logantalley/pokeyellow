@@ -20,4 +20,4 @@
 	     SKULL_BASH,   REST,         SUBSTITUTE,   STRENGTH
 	; end
 
-	db 0 ; padding
+	pic_bank HitmonleePicFront, HitmonleePicBack

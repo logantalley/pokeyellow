@@ -100,3 +100,14 @@ MACRO sine_table
 		dw sin(x * 0.5 / (\1))
 	ENDR
 ENDM
+
+; base stats' last byte: the pics' bank under KEP=1 (UncompressMonSprite
+; reads it, so pics can go in any bank); padding otherwise
+MACRO pic_bank
+	IF DEF(_KEP)
+		db BANK(\1)
+		ASSERT BANK(\1) == BANK(\2), "\1 and \2 must share a bank"
+	ELSE
+		db 0 ; padding
+	ENDC
+ENDM

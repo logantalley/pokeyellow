@@ -20,4 +20,4 @@
 	     SWIFT,        SKY_ATTACK,   REST,         SUBSTITUTE,   FLY
 	; end
 
-	db 0 ; padding
+	pic_bank ArticunoPicFront, ArticunoPicBack

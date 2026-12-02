@@ -27,4 +27,4 @@
 	     CUT,          FLY,          SURF,         STRENGTH,     FLASH
 	; end
 
-	db 0 ; padding
+	pic_bank MewPicFront, MewPicBack

@@ -23,6 +23,16 @@ GetName::
 	ld [wNamedObjectIndex], a
 
 	; TM names are separate from item names.
+IF DEF(_KEP)
+	; only for items: KEP's species indexes go past HM01
+	cp HM01
+	jr c, .notMachine
+	ld a, [wNameListType]
+	cp ITEM_NAME
+	ld a, [wNamedObjectIndex]
+	jp z, GetMachineName
+.notMachine
+ELSE
 	; BUG: This applies to all names instead of just items.
 	ASSERT NUM_POKEMON_INDEXES < HM01, \
 		"A bug in GetName will get TM/HM names for Pokémon above ${x:HM01}."
@@ -32,6 +42,7 @@ GetName::
 		"A bug in GetName will get TM/HM names for trainers above ${x:HM01}."
 	cp HM01
 	jp nc, GetMachineName
+ENDC
 
 	ldh a, [hLoadedROMBank]
 	push af

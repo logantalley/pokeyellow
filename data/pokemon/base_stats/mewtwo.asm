@@ -23,4 +23,4 @@
 	     PSYWAVE,      TRI_ATTACK,   SUBSTITUTE,   STRENGTH,     FLASH
 	; end
 
-	db 0 ; padding
+	pic_bank MewtwoPicFront, MewtwoPicBack

@@ -19,4 +19,4 @@
 	     SKULL_BASH,   REST,         SUBSTITUTE,   CUT
 	; end
 
-	db 0 ; padding
+	pic_bank ScytherPicFront, ScytherPicBack

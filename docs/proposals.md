@@ -51,7 +51,15 @@ additions, which are mostly data.
   move tables include under `KEP=1`. Nasty Plot and Disarming Voice use
   stand-ins for KEP's new Amnesia sub-animations and sound effect.
   `tests/test_kep.py` uses each move in a battle.
-- **Next:** species (the importer's next step), then encounters and trainers.
+- **Room for species:** under `KEP=1`, base stats' last byte holds the pics'
+  bank (the `pic_bank` macro; padding otherwise), and `UncompressMonSprite`
+  reads it, so new species' pics can go in any bank. `GetName` gives TM/HM
+  names to items only, as KEP's species indexes go past `HM01`.
+  `tests/test_kep.py` checks every pic and name against the build without KEP.
+- **Next:** species (the importer's next step: constants, base stats, names,
+  cries, learnsets and evolutions, Pokédex entries and order, pics, icons and
+  palettes), then encounters and trainers. KEP's Pokédex has 251 entries, so
+  the Pokédex flags (and the save layout) grow under `KEP=1`.
 
 ### Risks
 
