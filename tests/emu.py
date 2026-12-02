@@ -96,44 +96,36 @@ class Emu:
         self.pb.hook_deregister(rb, ret)
         return out[0] if out else None
 
-    # Call a routine mid-game and carry on where the game was. a frame
-    # boundary leaves PC in a wait loop, so returning there is safe.
-    def call_here(self, label, regs=None, frames=60):
-        r = self.pb.register_file
-        saved = {k: getattr(r, k) for k in ('A', 'F', 'B', 'C', 'D', 'E', 'HL')}
-        bank, addr = self.sym[label]
-        old_bank, pc = self['hLoadedROMBank'], r.PC
-        done = []
-        self.pb.hook_register(self.sym_bank(pc, old_bank), pc, lambda _: done.append(1), None)
-        for k, v in (regs or {}).items():
-            setattr(r, k, v)
-        sp = r.SP - 2
-        self.m[sp], self.m[sp + 1] = pc & 0xff, pc >> 8
-        r.SP = sp
-        if bank:
-            self.m[0x2000] = bank
-            self['hLoadedROMBank'] = bank
-        r.PC = addr
-        for _ in range(frames):
-            self.pb.tick()
-            if done:
-                break
-        self.pb.hook_deregister(self.sym_bank(pc, old_bank), pc)
-        assert done, f'{label} did not return'
-        self.m[0x2000] = old_bank
-        self['hLoadedROMBank'] = old_bank
-        for k, v in saved.items():
-            setattr(r, k, v)
-
-    @staticmethod
-    def sym_bank(pc, bank):
-        return 0 if pc < 0x4000 else bank
-
+    # Add a party Pokémon: _AddPartyMon runs at the title screen (calling
+    # routines mid-game is unsafe), and its party data is copied into the game.
     def give_mon(self, species, level):
+        game = self.snapshot()
+        self.restore(self.power_on)
+        self.boot_to_title()
+        n = self.addr('wPartyDataEnd') - self.addr('wPartyDataStart')
+        self['wPartyCount'] = 0
         self['wCurPartySpecies'] = species
         self['wCurEnemyLevel'] = level
-        self['wMonDataLocation'] = 0
-        self.call_here('_AddPartyMon')
+        self['wMonDataLocation'] = 0x80  # player's party, no nickname prompt
+        party = self.call('_AddPartyMon', lambda: self.read('wPartyDataStart', n))
+        assert party, '_AddPartyMon did not return'
+        self.restore(game)
+        count = self['wPartyCount']
+        assert count == 0, 'give_mon only fills an empty party'
+        for i, v in enumerate(party):
+            self.m[self.addr('wPartyDataStart') + i] = v
+        for i in range(2):  # the player's own, so it obeys
+            self.m[self.addr('wPartyMon1OTID') + i] = self.m[self.addr('wPlayerID') + i]
+        for i, v in enumerate(encode('MON') + [0x50]):
+            self.m[self.addr('wPartyMonNicks') + i] = v
+        for i in range(11):
+            self.m[self.addr('wPartyMonOT') + i] = self.m[self.addr('wPlayerName') + i]
+
+    # Start a wild battle from the overworld (as the overworld loop does for
+    # scripted battles).
+    def wild_battle(self, species, level):
+        self['wCurOpponent'] = species
+        self['wCurEnemyLevel'] = level
 
     def boot_to_title(self):
         self.wait(900)
