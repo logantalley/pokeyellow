@@ -1,6 +1,6 @@
 # Yellow Randomizer
 
-A browser tool that randomizes wild Pokémon, trainer parties, movesets and TMs in a
+A browser tool that randomizes wild Pokémon, trainer parties, movesets, TMs and items in a
 pokeyellow ROM, following Universal Pokemon Randomizer ZX's rules. See
 `docs/proposals.md` §2.
 

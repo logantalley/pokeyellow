@@ -10,6 +10,7 @@ import { readTrainers, writeTrainers, readSpecialMoves, writeSpecialMoves } from
 import { loadMoves, STRUGGLE, GAME_BREAKING } from './moves.js';
 import { readMovesets, writeMovesets } from './movesets.js';
 import { NUM_TMS, readTMs, writeTMs, readCompat, writeCompat } from './tms.js';
+import { loadItems, readFieldItems, readHiddenItems, readMarts, writeItems, writeMarts } from './items.js';
 
 export const DEFAULT_OPTIONS = {
   seed: '',
@@ -17,7 +18,10 @@ export const DEFAULT_OPTIONS = {
   trainers: { mode: 'unchanged', similarStrength: false, noLegendaries: true },
   moves: { mode: 'unchanged', noGameBreaking: true, guaranteeDamaging: true },
   tms: { moves: 'unchanged', compat: 'unchanged', noGameBreaking: true, keepHMs: true },
+  items: { field: 'unchanged', marts: 'unchanged', keepBalls: true },
 };
+
+const BALLS = new Set([0x02, 0x03, 0x04]); // ULTRA_BALL, GREAT_BALL, POKE_BALL
 
 const SAME_TYPE_CHANCE = 0.5;
 
@@ -34,6 +38,8 @@ export function randomize(romBytes, symText, options) {
   if (opts.moves.mode !== 'unchanged') randomizeMovesets(rom, rng, species, opts.moves, log);
   if (opts.tms.moves !== 'unchanged') randomizeTMMoves(rom, rng, opts.tms, log);
   if (opts.tms.compat !== 'unchanged') randomizeTMCompat(rom, rng, species, opts.tms, log);
+  if (opts.items.field !== 'unchanged') randomizeFieldItems(rom, rng, opts.items, log);
+  if (opts.items.marts !== 'unchanged') randomizeMarts(rom, rng, opts.items, log);
   rom.fixChecksums();
   return { bytes: rom.bytes, log };
 }
@@ -182,4 +188,37 @@ function randomizeTMCompat(rom, rng, species, o, log) {
     writeCompat(rom, mon, compat);
     log.push(`TMs ${mon.name}: ${compat.slice(0, NUM_TMS).filter(Boolean).length} TMs`);
   }
+}
+
+// item balls and hidden items; key items (and HMs) stay where they are
+function randomizeFieldItems(rom, rng, o, log) {
+  const items = loadItems(rom);
+  const movable = (s) => items.byId.has(s.item) && !items.byId.get(s.item).key;
+  const slots = [...readFieldItems(rom), ...readHiddenItems(rom)].filter(movable);
+  const pool = items.all.filter((x) => !x.key);
+  const shuffled = rng.shuffle(slots.map((s) => s.item));
+  slots.forEach((s, i) => {
+    const next = o.field === 'shuffle' ? shuffled[i] : rng.pick(pool).id;
+    log.push(`item ${s.map}: ${items.name(s.item)} -> ${items.name(next)}`);
+    s.item = next;
+  });
+  writeItems(rom, slots);
+}
+
+// same mart sizes, distinct items, nothing free (Master Ball) or key
+function randomizeMarts(rom, rng, o, log) {
+  const items = loadItems(rom);
+  const pool = items.all.filter((x) => !x.key && !x.free);
+  const marts = readMarts(rom).filter((m) => m.items.every((id) => items.byId.has(id) && !items.byId.get(id).key));
+  for (const m of marts) {
+    const used = new Set(o.keepBalls ? m.items.filter((id) => BALLS.has(id)) : []);
+    m.items = m.items.map((id) => {
+      if (o.keepBalls && BALLS.has(id)) return id;
+      const next = rng.pick(pool.filter((x) => !used.has(x.id) && !(o.keepBalls && BALLS.has(x.id)))).id;
+      used.add(next);
+      return next;
+    });
+    log.push(`mart ${m.name}: ${m.items.map(items.name).join(', ')}`);
+  }
+  writeMarts(rom, marts);
 }

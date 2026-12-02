@@ -9,6 +9,7 @@ import { randomize } from '../src/randomize.js';
 import { loadMoves } from '../src/moves.js';
 import { readMovesets } from '../src/movesets.js';
 import { readTMs, readCompat, NUM_TMS } from '../src/tms.js';
+import { loadItems, readFieldItems, readHiddenItems, readMarts } from '../src/items.js';
 
 const [romPath, symPath] = process.argv.slice(2);
 const romBytes = readFileSync(romPath);
@@ -44,6 +45,12 @@ assert.equal(moves.byId.get(tmMoves[0]).name, 'MEGA PUNCH');
 assert.equal(moves.byId.get(tmMoves[50]).name, 'CUT');
 const bulbaTMs = readCompat(rom, species.all.find((p) => p.name === 'BULBASAUR'));
 assert.deepEqual([0, 2, 49, 50, 51].map((i) => bulbaTMs[i]), [false, true, true, true, false]); // MEGA PUNCH, SWORDS DANCE, SUBSTITUTE, CUT, FLY
+const items = loadItems(rom);
+const field = readFieldItems(rom), hidden = readHiddenItems(rom), marts = readMarts(rom);
+assert.equal(field.filter((s) => s.item).length, 108); // + 3 placeholder objects in Blue's house
+assert.equal(hidden.length, 55);
+assert.deepEqual(field.filter((s) => s.map === 'ViridianForest').map((s) => items.name(s.item)), ['POTION', 'POTION', 'POKé BALL']);
+assert.deepEqual(marts.find((m) => m.name === 'ViridianMartClerk').items.map(items.name), ['POKé BALL', 'POTION', 'ANTIDOTE', 'PARLYZ HEAL', 'BURN HEAL']);
 
 const options = (wildMode, trainerMode, extra = {}) => ({
   seed: 'test',
@@ -51,6 +58,7 @@ const options = (wildMode, trainerMode, extra = {}) => ({
   trainers: { mode: trainerMode, similarStrength: true, noLegendaries: true },
   moves: { mode: wildMode === 'random' ? 'random' : 'sameType', noGameBreaking: true, guaranteeDamaging: true },
   tms: { moves: 'random', compat: wildMode === 'random' ? 'random' : 'sameType', noGameBreaking: true, keepHMs: true },
+  items: { field: wildMode === 'random' ? 'random' : 'shuffle', marts: 'random', keepBalls: true },
 });
 
 for (const [w, t] of [['random', 'random'], ['area1to1', 'typeThemed'], ['global1to1', 'random']]) {
@@ -82,6 +90,19 @@ for (const [w, t] of [['random', 'random'], ['area1to1', 'typeThemed'], ['global
   assert.deepEqual(tmAfter.slice(NUM_TMS), tmMoves.slice(NUM_TMS));
   assert.ok(tmAfter.every((m) => moves.byId.has(m) && ![0x31, 0x52, 0xa5].includes(m)));
   for (const p of species.all) assert.deepEqual(readCompat(out, p).slice(NUM_TMS), readCompat(rom, p).slice(NUM_TMS), 'HM compatibility kept');
+  // items: key items stay put; shuffle keeps the multiset; marts keep size and balls
+  const isKey = (id) => !items.byId.has(id) || items.byId.get(id).key;
+  const fAfter = [...readFieldItems(out), ...readHiddenItems(out)], fBefore = [...field, ...hidden];
+  fAfter.forEach((s, i) => { if (isKey(fBefore[i].item)) assert.equal(s.item, fBefore[i].item, 'key item kept'); else assert.ok(!isKey(s.item)); });
+  if (w !== 'random') assert.deepEqual(fAfter.map((s) => s.item).sort(), fBefore.map((s) => s.item).sort(), 'shuffle');
+  readMarts(out).forEach((m, i) => {
+    const orig = marts[i].items;
+    assert.equal(m.items.length, orig.length);
+    if (orig.some(isKey)) return assert.deepEqual(m.items, orig);
+    assert.equal(new Set(m.items).size, m.items.length, 'distinct mart items');
+    orig.forEach((id, j) => { if ([2, 3, 4].includes(id)) assert.equal(m.items[j], id, 'balls kept'); });
+    assert.ok(m.items.every((id) => !isKey(id) && !items.byId.get(id).free));
+  });
   const tAfter = readTrainers(out);
   assert.equal(tAfter.length, trainers.length);
   // custom moves survive only on unchanged party slots
