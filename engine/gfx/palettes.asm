@@ -818,8 +818,11 @@ ENDC
 		ld a, index + 4
 		call TransferCurOBPData
 	ENDR
-
+IF DEF(_EXP_BAR)
+	jp LoadEXPBarPalette
+ELSE
 	ret
+ENDC
 
 GetCGBBasePalAddress::
 ; Input: a = palette ID
@@ -1053,7 +1056,26 @@ ENDC
 	ENDR
 
 	call TransferBGPPals
+IF DEF(_EXP_BAR)
+	; fallthrough
+LoadEXPBarPalette:
+; BG palette 4: the battle EXP bar (engine/battle/exp_bar.asm), through rBGP
+; so it fades with the rest
+	ld de, EXPBarPalette
+	xor a ; CONVERT_BGP
+	call DMGPalToCGBPal
+	ld a, 4
+	jp TransferCurBGPData
+
+EXPBarPalette:
+IF DEF(_TRUE_YELLOW)
+	RGB 31,31,31, 31,31,00, 31,00,00, 03,03,03
+ELSE
+	RGB 31,31,31, 08,18,31, 00,01,25, 03,03,03
+ENDC
+ELSE
 	ret
+ENDC
 
 _UpdateCGBPal_OBP::
 IF DEF(_GBC)

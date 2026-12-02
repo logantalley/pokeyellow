@@ -25,6 +25,12 @@ Reused from KEP so far: the Dark, Steel and Fairy types with KEP's type chart, a
 * wrulfy - Move animation improvements from Carmine Red, reused by KEP.
 * pret et al - The Pokémon Red and Blue disassembly KEP is built on.
 
+The battle EXP bar (`EXP_BAR=1`) is adapted from others' work:
+
+* DannyE33 - The EXP bar code, from the [pret/pokered wiki tutorial](https://github.com/pret/pokered/wiki/In%E2%80%90battle-EXP-bar).
+* SoupPotato - EXP bar code, as credited by KEP.
+* jojobear13 (Shin Pokémon) - The level-cap and fainted-mon checks for the bar's animation.
+
 KEP's Pokémon sprites, when imported, need direct credit: Albatross and Memento Martha for KEP's sprites, and the Helix Chamber spriters (RacieBeep & Orchid) as listed in KEP's credits.
 
 

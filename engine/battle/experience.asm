@@ -151,6 +151,9 @@ GainExperience:
 	xor a ; PLAYER_PARTY_DATA
 	ld [wMonDataLocation], a
 	call LoadMonData
+IF DEF(_EXP_BAR)
+	call AnimateEXPBar
+ENDC
 	pop hl
 	ld bc, MON_LEVEL - MON_EXP
 	add hl, bc
@@ -160,6 +163,9 @@ GainExperience:
 	ld a, [hl] ; current level
 	cp d
 	jp z, .nextMon ; if level didn't change, go to next mon
+IF DEF(_EXP_BAR)
+	call KeepEXPBarFull
+ENDC
 	ld a, [wCurEnemyLevel]
 	push af
 	push hl
@@ -251,6 +257,9 @@ GainExperience:
 	xor a ; PLAYER_PARTY_DATA
 	ld [wMonDataLocation], a
 	call LoadMonData
+IF DEF(_EXP_BAR)
+	call AnimateEXPBarAgain
+ENDC
 	ld d, LEVEL_UP_STATS_BOX
 	callfar PrintStatsBox
 	call WaitForTextScrollButtonPress

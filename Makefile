@@ -105,12 +105,14 @@ ifeq ($(POLISHED_YELLOW),1)
 TRUE_YELLOW := 1
 RANDOMIZER := 1
 FPS60 := 1
+EXP_BAR := 1
 endif
 ifeq ($(POLISHED_YELLOW_DX),1)
 GBC := 1
 CRYSTAL := 1
 RANDOMIZER := 1
 FPS60 := 1
+EXP_BAR := 1
 endif
 # `KEP=1`: Kanto Expansion Pak content (docs/proposals.md §1)
 ifeq ($(KEP),1)
@@ -119,6 +121,10 @@ endif
 # `RANDOMIZER=1`: randomizer options when starting a new game
 ifeq ($(RANDOMIZER),1)
 RGBASMFLAGS += -D _RANDOMIZER
+endif
+# `EXP_BAR=1`: an EXP bar in battle
+ifeq ($(EXP_BAR),1)
+RGBASMFLAGS += -D _EXP_BAR
 endif
 # `FPS60=1`: the overworld drawn at 60 fps
 ifeq ($(FPS60),1)
