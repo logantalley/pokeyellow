@@ -41,7 +41,11 @@ EnterMap::
 	ld [wJoyIgnore], a
 
 OverworldLoop::
+IF DEF(_FPS60)
+	predef FPS60_Frame ; ROM0 is nearly full
+ELSE
 	call DelayFrame
+ENDC
 OverworldLoopLessDelay::
 	call DelayFrame
 	call IsSurfingPikachuInParty

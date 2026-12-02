@@ -109,3 +109,6 @@ PredefPointers::
 	add_predef DrawHP2
 	add_predef DisplayElevatorFloorMenu
 	add_predef OaksAideScript
+IF DEF(_FPS60)
+	add_predef FPS60_Frame
+ENDC

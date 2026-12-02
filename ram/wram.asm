@@ -2291,7 +2291,12 @@ wSeafoamIslandsB3FCurScript:: db
 wRoute23CurScript:: db
 wSeafoamIslandsB4FCurScript:: db
 wRoute18Gate1FCurScript:: db
+IF DEF(_FPS60)
+wFPS60Prev:: ds 2 + NUM_SPRITESTATEDATA_STRUCTS * 2 ; scroll and sprite positions
+	ds 78 - (2 + NUM_SPRITESTATEDATA_STRUCTS * 2)
+ELSE
 	ds 78
+ENDC
 wGameProgressFlagsEnd::
 
 IF DEF(_RANDOMIZER)

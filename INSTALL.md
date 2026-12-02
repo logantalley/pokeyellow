@@ -169,6 +169,7 @@ make CRYSTAL=1                # Pokémon colors from Crystal
 make TRUE_YELLOW=1 CRYSTAL=1  # both
 make GBC=1                    # per-tile overworld colors (see docs/gbc_port.md)
 make RANDOMIZER=1             # randomizer options when starting a new game
+make FPS60=1                  # overworld drawn at 60 fps
 ```
 
 Run `make tidy` when switching options. These ROMs won't match the original checksum.
