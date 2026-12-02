@@ -909,11 +909,18 @@ GBC_PikachuPortrait::
 	RGB 31,18,00, 19,07,01, 03,03,03 ; PAL_PIKACHU_PORTRAIT, colors 1-3
 
 GBC_UpdateOBP::
-; carry: the overworld OBJ palettes will be rebuilt
+; c = CONVERT_OBP0 or CONVERT_OBP1; carry: the overworld OBJ palettes will be
+; rebuilt. Only the register asked for counts as seen: marking both would
+; skip a later rOBP1 update (the intro's shooting star stayed white)
+	ld a, c
+	cp CONVERT_OBP1
 	ldh a, [rOBP0]
-	ld [wLastOBP0], a
+	ld hl, wLastOBP0
+	jr nz, .gotReg
 	ldh a, [rOBP1]
-	ld [wLastOBP1], a
+	ld hl, wLastOBP1
+.gotReg
+	ld [hl], a
 	wram2_on
 	ld a, [wGBCOn]
 	ld [wGBCBuildObj], a
