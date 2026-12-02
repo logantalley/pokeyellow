@@ -32,3 +32,8 @@
 *.sn*
 *.sa*
 *.sg1
+
+# test ROMs and failure screenshots
+/tests/roms/
+/tests/out/
+__pycache__/
