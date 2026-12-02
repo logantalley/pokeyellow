@@ -18,6 +18,7 @@ def emu_fixture(name):
 default = emu_fixture('default')
 polished_yellow = emu_fixture('polished_yellow')
 polished_yellow_dx = emu_fixture('polished_yellow_dx')
+kep_dx = emu_fixture('kep_dx')
 
 
 @pytest.fixture(scope='module')

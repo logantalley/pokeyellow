@@ -3,12 +3,15 @@
 set -e
 cd "$(dirname "$0")/.."
 mkdir -p tests/roms
-for build in default POLISHED_YELLOW POLISHED_YELLOW_DX; do
+build() {
+	name=$1; shift
 	make tidy >/dev/null
-	if [ "$build" = default ]; then flags=; else flags="$build=1"; fi
-	make -j"$(nproc)" yellow $flags
-	name=$(echo "$build" | tr 'A-Z' 'a-z')
+	make -j"$(nproc)" yellow "$@"
 	cp pokeyellow.gbc "tests/roms/$name.gbc"
 	cp pokeyellow.sym "tests/roms/$name.sym"
-done
+}
+build default
+build polished_yellow POLISHED_YELLOW=1
+build polished_yellow_dx POLISHED_YELLOW_DX=1
+build kep_dx KEP=1 POLISHED_YELLOW_DX=1
 make tidy >/dev/null

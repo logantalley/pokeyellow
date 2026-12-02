@@ -43,6 +43,16 @@ additions, which are mostly data.
    `data/pokemon/crystal_palettes.asm`) and `GBC_SpritePals` entries for any
    new overworld sprites.
 
+### Progress
+
+- **Types** (#15): Dark, Steel and Fairy, with KEP's type chart.
+- **Moves:** `tools/kep_import.py path/to/kep-hack` writes KEP's 22 new
+  moves into `data/kep/` and `constants/kep_move_constants.asm`, which Yellow's
+  move tables include under `KEP=1`. Nasty Plot and Disarming Voice use
+  stand-ins for KEP's new Amnesia sub-animations and sound effect.
+  `tests/test_kep.py` uses each move in a battle.
+- **Next:** species (the importer's next step), then encounters and trainers.
+
 ### Risks
 
 - **ROM space.** Yellow fills 1 MB with about 177 KB free; KEP adds roughly 100
