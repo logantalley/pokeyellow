@@ -1,4 +1,5 @@
-; New-game menu: randomizer options and a 4-digit hex seed.
+; New-game menu: asks whether to randomize, then the options and a 4-digit
+; hex seed.
 ; Left/right change a row; on SEED they change the marked digit, A marks the
 ; next digit and SELECT rolls a new seed. START (or A on START) begins.
 
@@ -10,6 +11,14 @@ RandomizerMenu::
 	ld [wRandomizerOptions], a
 	ld [wRandomizerDigit], a
 	ld [wOptionsCursorLocation], a
+	inc a
+	ldh [hAutoBGTransferEnabled], a
+	ld hl, RandomizerAskText
+	call PrintText
+	call YesNoChoice
+	ld a, [wCurrentMenuItem]
+	and a
+	jp nz, RandomizerMenu.done ; NO: everything stays off
 	hlcoord 0, 0
 	lb bc, SCREEN_HEIGHT - 2, SCREEN_WIDTH - 2
 	call TextBoxBorder
@@ -290,6 +299,11 @@ RandomizerRows:
 .Random: db "RANDOM@"
 .No:     db "NO    @"
 .Yes:    db "YES   @"
+
+RandomizerAskText:
+	text "Randomize this"
+	line "adventure?"
+	done
 
 RandomizerMenuText:
 	db   "WILD"
