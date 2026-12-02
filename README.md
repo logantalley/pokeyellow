@@ -11,6 +11,23 @@ It builds the following ROMs:
 To set up the repository, see [**INSTALL.md**](INSTALL.md).
 
 
+Credits
+====
+`KEP=1` builds include content from the [Kanto Expansion Pak](https://github.com/MementoMartha/kep-hack) (KEP). KEP allows reuse **so long as credit is given, to the hack and those who worked on what is reused**, and urges that projects using its content stay open source. KEP's full credits are in [its README](https://github.com/MementoMartha/kep-hack#credits).
+
+Reused from KEP so far: the Dark, Steel and Fairy types with KEP's type chart, and KEP's 22 new moves (`tools/kep_import.py`).
+
+* Plague von Karma - Creator and director of KEP, developer.
+* Memento Martha / Martha's Against Humanity - KEP developer, Pokémon implementation.
+* Ema Skye - KEP developer.
+* Shellnuts - The SW97 type chart suggestion behind KEP's type matchups.
+* Vortiene/Vortyne - Move animations from pureRGB, reused by KEP.
+* wrulfy - Move animation improvements from Carmine Red, reused by KEP.
+* pret et al - The Pokémon Red and Blue disassembly KEP is built on.
+
+KEP's Pokémon sprites, when imported, need direct credit: Albatross and Memento Martha for KEP's sprites, and the Helix Chamber spriters (RacieBeep & Orchid) as listed in KEP's credits.
+
+
 ## See also
 
 - [**Wiki**][wiki] (includes [tutorials][tutorials])

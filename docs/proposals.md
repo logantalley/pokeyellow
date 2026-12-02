@@ -61,8 +61,7 @@ additions, which are mostly data.
 - **The 8-bit species index.** KEP already uses all 254 slots. Any species
   beyond those needs a 16-bit index refactor, which KEP's README says is not
   feasible yet. The same limit applies here.
-- **Licensing.** KEP has no license file. Ask its maintainers before
-  importing, the same as for pokered-gbc.
+- **Licensing.** KEP has no license file, but its README allows reuse with credit to the hack and the people behind what's reused. See Credits in `README.md`, and add to it as more is imported (sprites need direct credit to their artists).
 
 ## 2. Randomizer (`tools/randomizer/`)
 
