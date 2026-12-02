@@ -962,6 +962,25 @@ TransferBGPPals::
 	jr nz, .loop
 	ret
 
+IF DEF(_GBC)
+GBC_LoadPokeballPal::
+; the battle HUD's Poké Balls use red OBJ palette 7, not the HP bars' colors
+	ldh a, [hOnCGB]
+	and a
+	ret z
+	ld a, 7
+	ld [wBattleObjPalID], a
+	ld hl, .pal
+	ld de, wCGBPal
+	ld bc, PAL_SIZE
+	call CopyData
+	ld a, 7
+	jr TransferCurOBPData
+
+.pal
+	RGB 31,31,31, 31,31,00, 31,00,00, 03,03,03 ; PAL_REDBAR
+ENDC
+
 TransferCurOBPData:
 	push de
 	add a

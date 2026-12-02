@@ -57,12 +57,18 @@ EmotionBubble:
 	ld de, EmotionBubblesOAMBlock
 	xor a
 	call WriteOAMBlock
+IF DEF(_GBC)
+	farcall GBC_EmoteBubble
+ENDC
 	ld c, 60
 	call DelayFrames
 	pop af
 	ld [wUpdateSpritesEnabled], a
 	call DelayFrame
 	call UpdateSprites
+IF DEF(_GBC)
+	farcall GBC_RestoreObjPals
+ENDC
 	ret
 
 EmotionBubblesOAMBlock:
