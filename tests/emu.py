@@ -183,21 +183,44 @@ class Emu:
 
     # new game, out of the house, north until Oak stops you (a wild Pikachu cries)
     def to_oak(self, randomize=False):
-        self.new_game(randomize)
-        self.walk_to(7, 1)        # stairs
-        self.wait(120)
-        self.walk_to(3, 7)        # front door
-        self.step('down')
-        self.wait(120)
+        self.to_pallet(randomize)
         self.step('down')
         self.step('right', 3)
         self.walk_to(10, 2)
         self.step('up', 6)
 
+    # leave the house into Pallet Town, with control
+    def to_pallet(self, randomize=False):
+        self.new_game(randomize)
+        self.walk_to(7, 1)
+        self.wait(120)
+        self.walk_to(3, 7)
+        self.step('down')
+        self.wait(150)
+
+    # Enter a map the way scripts warp (hWarpDestinationMap and the script
+    # warp flag), at its first warp; maps without warps (routes, link rooms)
+    # get a position in the middle, with the view pointer warp_to would give.
+    def enter_map(self, mapid, warps, width, height):
+        if warps:
+            self['wDestinationWarpID'] = 0
+        else:
+            x, y = width, height  # in steps: 2 per block
+            ptr = self.addr('wOverworldMap') + 7 + width + (width + 6) * (y >> 1) + (x >> 1)
+            a = self.addr('wCurrentTileBlockMapViewPointer')
+            self.m[a], self.m[a + 1] = ptr & 0xff, ptr >> 8
+            self['wYCoord'], self['wXCoord'] = y, x
+            self['wYBlockCoord'], self['wXBlockCoord'] = y & 1, x & 1
+            self['wDestinationWarpID'] = 0xff  # keep that position
+        self['hWarpDestinationMap'] = mapid
+        self['wLastMap'] = 0  # PALLET_TOWN
+        self['wStatusFlags3'] = self['wStatusFlags3'] | 1 << 3  # BIT_WARP_FROM_CUR_SCRIPT
+
     # player has control: no text box and the overworld loop is waiting on input
     def idle(self):
         for _ in range(3):
             self.wait(60)
-            if self['wJoyIgnore'] or self.tilemap()[12 * 20] == 0x79:  # text box corner
+            if (self['wJoyIgnore'] or self['wIsInBattle'] or self['wCurOpponent']
+                    or self.tilemap()[12 * 20] == 0x79):  # text box corner
                 return False
         return True
