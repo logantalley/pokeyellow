@@ -1,7 +1,9 @@
 """Every map: enter it (by RAM, as a script warp does), let it run, and check
 that it loaded, nothing crashed, VRAM shows what the game drew, GBC colors
-match, and the screen matches the saved hash (tests/golden/maps_<build>.json;
-refresh with UPDATE_GOLDEN=1)."""
+match, and the background matches the saved hash (tests/golden/maps_<build>.json;
+refresh with UPDATE_GOLDEN=1): the visible tiles, their attributes and
+graphics, and the BG palettes. Sprites are left out, as wandering NPCs move
+with any timing change."""
 
 import hashlib
 import json
@@ -25,6 +27,27 @@ KNOWN = {
     ('polished_yellow_dx', 'SILPH_CO_4F'):
         'V-blank overrun: the last 2 tiles of a row redraw are dropped',
 }
+
+
+def bg_hash(e):
+    m = e.m
+    lcdc, scx, scy, wy = m[0xff40], m[0xff43], m[0xff42], m[0xff4a]
+    data, tiles = bytearray(), set()
+    for r in range(18):
+        for c in range(20):
+            if lcdc & 0x20 and r * 8 >= wy:
+                a = (0x9c00 if lcdc & 0x40 else 0x9800) + (r - wy // 8) * 32 + c
+            else:
+                a = (0x9c00 if lcdc & 0x08 else 0x9800) + ((scy // 8 + r) % 32) * 32 + (scx // 8 + c) % 32
+            data += bytes((m[0, a], m[1, a]))
+            tiles.add((m[0, a], m[1, a] >> 3 & 1))
+    for t, bank in sorted(tiles):
+        base = 0x8000 + t * 16 if lcdc & 0x10 or t >= 0x80 else 0x9000 + t * 16
+        data += bytes(m[bank, base + i] for i in range(16))
+    for i in range(64):
+        m[0xff68] = i
+        data.append(m[0xff69])
+    return hashlib.md5(data).hexdigest()
 
 
 @pytest.fixture(scope='module', params=BUILDS)
@@ -60,10 +83,10 @@ def test_map(pallet, request, mapid, const, name, warps, width, height):
     if 'dx' in e.name:
         assert mismatches(e) == 0, 'tiles with the wrong GBC palette'
     img = e.pb.screen.image.convert('RGB')
-    h = hashlib.md5(img.tobytes()).hexdigest()
+    h = bg_hash(e)
     e.new_hashes[const] = h
     old = e.hashes.get(const)
     if old and old != h and not os.environ.get('UPDATE_GOLDEN'):
         OUT.mkdir(exist_ok=True)
         img.save(OUT / f'{e.name}_{const}.png')
-        pytest.fail(f'screen differs from the saved hash; see tests/out/{e.name}_{const}.png')
+        pytest.fail(f'background differs from the saved hash; see tests/out/{e.name}_{const}.png')

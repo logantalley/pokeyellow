@@ -112,3 +112,6 @@ PredefPointers::
 IF DEF(_FPS60)
 	add_predef FPS60_Frame
 ENDC
+IF DEF(_TRUE_YELLOW) || DEF(_GBC)
+	add_predef ConnectionPals
+ENDC

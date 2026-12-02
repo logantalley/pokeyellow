@@ -47,6 +47,9 @@ INCLUDE "engine/overworld/tilesets.asm"
 IF DEF(_FPS60)
 INCLUDE "engine/overworld/fps60.asm"
 ENDC
+IF DEF(_TRUE_YELLOW) || DEF(_GBC)
+INCLUDE "engine/overworld/connection_pals.asm"
+ENDC
 INCLUDE "engine/overworld/daycare_exp.asm"
 INCLUDE "data/maps/toggleable_objects.asm"
 INCLUDE "engine/overworld/wild_mons.asm"

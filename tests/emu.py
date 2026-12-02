@@ -199,13 +199,14 @@ class Emu:
         self.wait(150)
 
     # Enter a map the way scripts warp (hWarpDestinationMap and the script
-    # warp flag), at its first warp; maps without warps (routes, link rooms)
-    # get a position in the middle, with the view pointer warp_to would give.
-    def enter_map(self, mapid, warps, width, height):
-        if warps:
+    # warp flag), at its first warp; maps without warps (routes, link rooms),
+    # or given a pos (x, y), get that position (default: the middle), with
+    # the view pointer warp_to would give.
+    def enter_map(self, mapid, warps, width, height, pos=None):
+        if warps and not pos:
             self['wDestinationWarpID'] = 0
         else:
-            x, y = width, height  # in steps: 2 per block
+            x, y = pos or (width, height)  # in steps: 2 per block
             ptr = self.addr('wOverworldMap') + 7 + width + (width + 6) * (y >> 1) + (x >> 1)
             a = self.addr('wCurrentTileBlockMapViewPointer')
             self.m[a], self.m[a + 1] = ptr & 0xff, ptr >> 8
