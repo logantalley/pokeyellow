@@ -90,6 +90,8 @@ reimplemented here, not copied):
   HM compatibility kept by default so no one gets stuck.
 - **Items:** item balls and hidden items shuffled or random, key items left in
   place; marts keep their size and Poké Balls and never sell free items.
+- **Sharing:** a settings string (`YR1-…`, seed and non-default options) and
+  an optional IPS patch against the input ROM.
 - **Trainers:** type-themed by group. Each gym leader and Elite Four member
   gets a distinct type, the rival keeps one type, and every other trainer gets
   a random type.
@@ -99,7 +101,6 @@ then in Chromium and PyBoy.
 
 Next steps:
 - Starters and gifts.
-- Settings strings, and IPS/BPS output for sharing.
 
 ## 3. Configurable mascot (`make MASCOT=CLEFAIRY`)
 

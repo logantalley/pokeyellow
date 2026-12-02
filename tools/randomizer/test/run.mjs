@@ -10,6 +10,8 @@ import { loadMoves } from '../src/moves.js';
 import { readMovesets } from '../src/movesets.js';
 import { readTMs, readCompat, NUM_TMS } from '../src/tms.js';
 import { loadItems, readFieldItems, readHiddenItems, readMarts } from '../src/items.js';
+import { makeIps, applyIps } from '../src/ips.js';
+import { encodeSettings, decodeSettings } from '../src/settings.js';
 
 const [romPath, symPath] = process.argv.slice(2);
 const romBytes = readFileSync(romPath);
@@ -103,6 +105,15 @@ for (const [w, t] of [['random', 'random'], ['area1to1', 'typeThemed'], ['global
     orig.forEach((id, j) => { if ([2, 3, 4].includes(id)) assert.equal(m.items[j], id, 'balls kept'); });
     assert.ok(m.items.every((id) => !isKey(id) && !items.byId.get(id).free));
   });
+  // the input is never modified, even as an ArrayBuffer (the browser path)
+  const buf = new Uint8Array(romBytes).buffer;
+  randomize(buf, sym, options(w, t));
+  assert.deepEqual(new Uint8Array(buf), new Uint8Array(romBytes), 'input untouched');
+  // IPS reproduces the ROM; the settings string reproduces the options
+  const ips = makeIps(new Uint8Array(romBytes), a.bytes);
+  assert.deepEqual(applyIps(new Uint8Array(romBytes), ips), a.bytes, 'IPS round trip');
+  const opts = options(w, t);
+  assert.deepEqual(randomize(romBytes, sym, decodeSettings(encodeSettings(opts))).bytes, a.bytes, 'settings round trip');
   const tAfter = readTrainers(out);
   assert.equal(tAfter.length, trainers.length);
   // custom moves survive only on unchanged party slots
@@ -121,4 +132,5 @@ for (const [w, t] of [['random', 'random'], ['area1to1', 'typeThemed'], ['global
   }
   console.log(`${w}/${t}: ok, ${a.log.length} changes, e.g. ${a.log[0]} | ${a.log.find((l) => l.startsWith('BrockData'))} | ${a.log.find((l) => l.startsWith('moves PIKACHU'))}`);
 }
-console.log(`${trainers.length} trainers, ${wild.length} wild tables`);
+assert.throws(() => decodeSettings('YR1-' + btoa('{"wild":{"mdoe":"random"}}')), /bad setting/);
+console.log(`${trainers.length} trainers, ${wild.length} wild tables; settings ${encodeSettings(options('random', 'random'))}`);

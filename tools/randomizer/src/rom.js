@@ -14,7 +14,7 @@ export function parseSym(text) {
 
 export class Rom {
   constructor(bytes, symText) {
-    this.bytes = new Uint8Array(bytes);
+    this.bytes = new Uint8Array(bytes).slice(); // a copy, even of an ArrayBuffer
     this.syms = parseSym(symText);
   }
 
