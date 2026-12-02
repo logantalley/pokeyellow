@@ -162,6 +162,9 @@ rewritten: species and items are swapped as the game reads them, from the seed.
 Wild Pokémon are swapped in `LoadWildData` after the tables are copied to WRAM,
 so every map load gives the same result for a save. Not covered: fishing, the
 Pokédex's area map (shows the original locations) and scripted encounters.
+Trainer Pokémon are swapped in `ReadTrainer` by (class, number, party slot),
+levels kept; Yellow's custom gym-leader moves are skipped, since they were
+picked for the original species. Link battles are untouched.
 
 Plan, one PR each: the menu and saved state; wild Pokémon (SAME is a seeded
 bijection on dex numbers, `(a·x + b) mod 151`, skipping legendaries); trainer

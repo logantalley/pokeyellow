@@ -58,6 +58,9 @@ ReadTrainer:
 	ld a, ENEMY_PARTY_DATA
 	ld [wMonDataLocation], a
 	push hl
+IF DEF(_RANDOMIZER)
+	callfar RandomizeTrainerMon
+ENDC
 	call AddPartyMon
 	pop hl
 	jr .LoopTrainerData
@@ -75,10 +78,19 @@ ReadTrainer:
 	ld a, ENEMY_PARTY_DATA
 	ld [wMonDataLocation], a
 	push hl
+IF DEF(_RANDOMIZER)
+	callfar RandomizeTrainerMon
+ENDC
 	call AddPartyMon
 	pop hl
 	jr .SpecialTrainer
 .AddAdditionalMoveData
+IF DEF(_RANDOMIZER)
+	; custom moves are for the original species
+	ld a, [wRandomizerOptions]
+	bit B_RANDO_TRAINERS, a
+	jr nz, .FinishUp
+ENDC
 ; does the trainer have additional move data?
 	ld a, [wTrainerClass]
 	ld b, a
