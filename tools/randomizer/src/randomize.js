@@ -9,12 +9,14 @@ import { readWild, writeWild } from './wild.js';
 import { readTrainers, writeTrainers, readSpecialMoves, writeSpecialMoves } from './trainers.js';
 import { loadMoves, STRUGGLE, GAME_BREAKING } from './moves.js';
 import { readMovesets, writeMovesets } from './movesets.js';
+import { NUM_TMS, readTMs, writeTMs, readCompat, writeCompat } from './tms.js';
 
 export const DEFAULT_OPTIONS = {
   seed: '',
   wild: { mode: 'unchanged', similarStrength: false, typeThemed: false, noLegendaries: true },
   trainers: { mode: 'unchanged', similarStrength: false, noLegendaries: true },
   moves: { mode: 'unchanged', noGameBreaking: true, guaranteeDamaging: true },
+  tms: { moves: 'unchanged', compat: 'unchanged', noGameBreaking: true, keepHMs: true },
 };
 
 const SAME_TYPE_CHANCE = 0.5;
@@ -30,6 +32,8 @@ export function randomize(romBytes, symText, options) {
   if (opts.wild.mode !== 'unchanged') randomizeWild(rom, rng, species, opts.wild, log);
   if (opts.trainers.mode !== 'unchanged') randomizeTrainers(rom, rng, species, opts.trainers, log);
   if (opts.moves.mode !== 'unchanged') randomizeMovesets(rom, rng, species, opts.moves, log);
+  if (opts.tms.moves !== 'unchanged') randomizeTMMoves(rom, rng, opts.tms, log);
+  if (opts.tms.compat !== 'unchanged') randomizeTMCompat(rom, rng, species, opts.tms, log);
   rom.fixChecksums();
   return { bytes: rom.bytes, log };
 }
@@ -143,4 +147,39 @@ function randomizeMovesets(rom, rng, species, o, log) {
     log.push(`moves ${s.mon.name}: ${names.join(', ')}`);
   }
   writeMovesets(rom, sets);
+}
+
+// TM01-TM50 get distinct moves; HMs stay, and no TM repeats an HM move
+function randomizeTMMoves(rom, rng, o, log) {
+  const moves = loadMoves(rom);
+  const tms = readTMs(rom);
+  const used = new Set(tms.slice(NUM_TMS));
+  const pool = moves.all.filter((m) => m.id !== STRUGGLE && !used.has(m.id) && !(o.noGameBreaking && GAME_BREAKING.has(m.id)));
+  for (let i = 0; i < NUM_TMS; i++) {
+    const m = rng.pick(pool.filter((x) => !used.has(x.id)));
+    used.add(m.id);
+    log.push(`TM${String(i + 1).padStart(2, '0')}: ${moves.byId.get(tms[i]).name} -> ${m.name}`);
+    tms[i] = m.id;
+  }
+  writeTMs(rom, tms);
+}
+
+// odds of learning a TM: "random" 50%; "sameType" 90% for the species' own
+// types, 50% for Normal, 25% otherwise; "full" always
+const COMPAT_ODDS = { random: () => 0.5, sameType: (own, normal) => (own ? 0.9 : normal ? 0.5 : 0.25), full: () => 1 };
+
+function randomizeTMCompat(rom, rng, species, o, log) {
+  const moves = loadMoves(rom);
+  const tms = readTMs(rom);
+  const odds = COMPAT_ODDS[o.compat];
+  for (const mon of species.all) {
+    const compat = readCompat(rom, mon);
+    for (let i = 0; i < tms.length; i++) {
+      if (i >= NUM_TMS && o.keepHMs) continue;
+      const type = moves.byId.get(tms[i]).type;
+      compat[i] = rng.next() < odds(mon.types.includes(type), type === 0);
+    }
+    writeCompat(rom, mon, compat);
+    log.push(`TMs ${mon.name}: ${compat.slice(0, NUM_TMS).filter(Boolean).length} TMs`);
+  }
 }

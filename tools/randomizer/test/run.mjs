@@ -8,6 +8,7 @@ import { readTrainers, readSpecialMoves } from '../src/trainers.js';
 import { randomize } from '../src/randomize.js';
 import { loadMoves } from '../src/moves.js';
 import { readMovesets } from '../src/movesets.js';
+import { readTMs, readCompat, NUM_TMS } from '../src/tms.js';
 
 const [romPath, symPath] = process.argv.slice(2);
 const romBytes = readFileSync(romPath);
@@ -38,12 +39,18 @@ const sets = readMovesets(rom, species);
 const bulba = sets.find((s) => s.mon.name === 'BULBASAUR');
 assert.deepEqual(bulba.start.map((m) => moves.byId.get(m.move).name), ['TACKLE', 'GROWL']);
 assert.deepEqual(bulba.levelUp.map((m) => [m.level, moves.byId.get(m.move).name]).slice(0, 2), [[7, 'LEECH SEED'], [13, 'VINE WHIP']]);
+const tmMoves = readTMs(rom);
+assert.equal(moves.byId.get(tmMoves[0]).name, 'MEGA PUNCH');
+assert.equal(moves.byId.get(tmMoves[50]).name, 'CUT');
+const bulbaTMs = readCompat(rom, species.all.find((p) => p.name === 'BULBASAUR'));
+assert.deepEqual([0, 2, 49, 50, 51].map((i) => bulbaTMs[i]), [false, true, true, true, false]); // MEGA PUNCH, SWORDS DANCE, SUBSTITUTE, CUT, FLY
 
 const options = (wildMode, trainerMode, extra = {}) => ({
   seed: 'test',
   wild: { mode: wildMode, similarStrength: true, typeThemed: false, noLegendaries: true, ...extra },
   trainers: { mode: trainerMode, similarStrength: true, noLegendaries: true },
   moves: { mode: wildMode === 'random' ? 'random' : 'sameType', noGameBreaking: true, guaranteeDamaging: true },
+  tms: { moves: 'random', compat: wildMode === 'random' ? 'random' : 'sameType', noGameBreaking: true, keepHMs: true },
 });
 
 for (const [w, t] of [['random', 'random'], ['area1to1', 'typeThemed'], ['global1to1', 'random']]) {
@@ -69,6 +76,12 @@ for (const [w, t] of [['random', 'random'], ['area1to1', 'typeThemed'], ['global
     assert.ok(moves.byId.get(all[0].move).damaging, 'damaging first move');
     assert.ok(all.every((m) => moves.byId.has(m.move) && ![0x31, 0x52, 0xa5].includes(m.move)));
   });
+  // TMs: distinct, no HM repeats, HMs and HM compatibility unchanged
+  const tmAfter = readTMs(out);
+  assert.equal(new Set(tmAfter).size, tmAfter.length, 'distinct TM moves');
+  assert.deepEqual(tmAfter.slice(NUM_TMS), tmMoves.slice(NUM_TMS));
+  assert.ok(tmAfter.every((m) => moves.byId.has(m) && ![0x31, 0x52, 0xa5].includes(m)));
+  for (const p of species.all) assert.deepEqual(readCompat(out, p).slice(NUM_TMS), readCompat(rom, p).slice(NUM_TMS), 'HM compatibility kept');
   const tAfter = readTrainers(out);
   assert.equal(tAfter.length, trainers.length);
   // custom moves survive only on unchanged party slots
