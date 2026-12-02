@@ -153,16 +153,14 @@ GBC_BuildPals:
 
 GBC_PreVBlank::
 ; from DelayFrame: mirror the transfers queued for this V-blank now, so their
-; attributes go out with the tiles; too close to V-blank, the tail does it
+; attributes go out with the tiles. Each runs only if it ends before V-blank
+; (~9 M-cycles a tile, 114 a line); later ones are left to the tail
 	ldh a, [hOnCGB]
 	and a
 	ret z
 	ldh a, [rLCDC]
 	and LCDC_ON
 	ret z
-	ldh a, [rLY]
-	cp LY_VBLANK - 40
-	ret nc
 	di ; the stack is consistent while bank 2 is mapped
 	ld a, 2
 	ldh [rWBK], a
@@ -172,6 +170,11 @@ GBC_PreVBlank::
 	ldh a, [hRedrawRowOrColumnMode]
 	and a
 	jr z, .noRowCol
+	ld b, a
+	ldh a, [rLY]
+	cp LY_VBLANK - 8 ; up to 2 * 18 tiles
+	jr nc, .noRowCol
+	ld a, b
 	call GBC_TailRowCol
 	ld hl, wGBCPre
 	set 0, [hl]
@@ -179,6 +182,17 @@ GBC_PreVBlank::
 	ldh a, [hVBlankCopyBGSource]
 	and a
 	jr z, .noCopy
+	ld b, a
+	; 20 tiles (~2 lines) a row
+	ldh a, [hVBlankCopyBGNumRows]
+	add a
+	add 4
+	ld c, a
+	ldh a, [rLY]
+	add c
+	cp LY_VBLANK
+	jr nc, .noCopy
+	ld a, b
 	call GBC_TailCopy
 	ld hl, wGBCPre
 	set 1, [hl]
@@ -186,6 +200,9 @@ GBC_PreVBlank::
 	ldh a, [hAutoBGTransferEnabled]
 	and a
 	jr z, .done
+	ldh a, [rLY]
+	cp LY_VBLANK - 16 ; 6 rows
+	jr nc, .done
 	ldh a, [hAutoBGTransferPortion]
 	inc a
 	call GBC_TailAuto
@@ -695,6 +712,45 @@ GBC_Off::
 	ld [wGBCAnim], a
 	wram2_off
 	ret
+
+GBC_IsOn::
+; carry: overworld tile colors are on
+	wram2_on
+	ld a, [wGBCOn]
+	ld b, a
+	wram2_off
+	ld a, b
+	and a
+	ret z
+	scf
+	ret
+
+GBC_PikachuPortrait::
+; carry: overworld colors stay on, with the portrait in the TEXT palette
+; (its tiles are text tiles); RunDefaultPaletteCommand restores TEXT
+	ldh a, [hOnCGB]
+	and a
+	ret z
+	wram2_on
+	ld a, [wGBCOn]
+	ld b, a
+	wram2_off
+	ld a, b
+	and a
+	ret z
+	ld hl, .portrait
+	ld de, wGBCPals + TEXT * PAL_SIZE + COLOR_SIZE ; keep the box's background
+	ld c, PAL_SIZE - COLOR_SIZE
+	call GBC_Copy
+	wram2_on
+	ld a, 1
+	ld [wGBCBuildPals], a
+	wram2_off
+	scf
+	ret
+
+.portrait
+	RGB 31,18,00, 19,07,01, 03,03,03 ; PAL_PIKACHU_PORTRAIT, colors 1-3
 
 GBC_UpdateOBP::
 ; carry: the overworld OBJ palettes will be rebuilt
