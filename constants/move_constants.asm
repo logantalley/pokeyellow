@@ -170,6 +170,9 @@
 	const SUPER_FANG   ; a2
 	const SLASH        ; a3
 	const SUBSTITUTE   ; a4
+IF DEF(_KEP)
+	INCLUDE "constants/kep_move_constants.asm"
+ENDC
 	const STRUGGLE     ; a5
 DEF NUM_ATTACKS EQU const_value - 1
 

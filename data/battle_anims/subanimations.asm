@@ -86,6 +86,9 @@ SubanimationPointers:
 	dw Subanim_0SafariRock
 	dw Subanim_0SafariBait
 	dw Subanim_0StarHigh
+IF DEF(_KEP)
+	dw Subanim_0StarAscending ; Uppercut
+ENDC
 	assert_table_length NUM_SUBANIMS
 
 ; format:
@@ -176,6 +179,15 @@ Subanim_0BallBlock:
 Subanim_0StarHigh:
 	subanim SUBANIMTYPE_HFLIP, 1
 	db FRAMEBLOCK_01, BASECOORD_9D, FRAMEBLOCKMODE_00
+
+IF DEF(_KEP)
+Subanim_0StarAscending:
+	subanim SUBANIMTYPE_HFLIP, 4
+	db FRAMEBLOCK_01, BASECOORD_1D, FRAMEBLOCKMODE_00
+	db FRAMEBLOCK_01, BASECOORD_18, FRAMEBLOCKMODE_00
+	db FRAMEBLOCK_01, BASECOORD_11, FRAMEBLOCKMODE_00
+	db FRAMEBLOCK_01, BASECOORD_0B, FRAMEBLOCKMODE_00
+ENDC
 
 Subanim_1Flames:
 	subanim SUBANIMTYPE_HFLIP, 12

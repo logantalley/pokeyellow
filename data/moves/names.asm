@@ -165,5 +165,8 @@ MoveNames::
 	li "SUPER FANG"
 	li "SLASH"
 	li "SUBSTITUTE"
+IF DEF(_KEP)
+	INCLUDE "data/kep/move_names.asm"
+ENDC
 	li "STRUGGLE"
 	assert_list_length NUM_ATTACKS
