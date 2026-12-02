@@ -25,6 +25,10 @@ jobs:
             flags: GBC=1
           - name: gbc_crystal
             flags: GBC=1 CRYSTAL=1
+          - name: randomizer
+            flags: RANDOMIZER=1
+          - name: gbc_crystal_randomizer
+            flags: GBC=1 CRYSTAL=1 RANDOMIZER=1
     steps:
       - uses: actions/checkout@v7
 
