@@ -100,6 +100,18 @@ RGBASMFLAGS += -Q8 -P includes.asm
 ifeq ($(DEBUG),1)
 RGBASMFLAGS += -E
 endif
+# The two builds: `POLISHED_YELLOW=1` and `POLISHED_YELLOW_DX=1`
+ifeq ($(POLISHED_YELLOW),1)
+TRUE_YELLOW := 1
+RANDOMIZER := 1
+FPS60 := 1
+endif
+ifeq ($(POLISHED_YELLOW_DX),1)
+GBC := 1
+CRYSTAL := 1
+RANDOMIZER := 1
+FPS60 := 1
+endif
 # `KEP=1`: Kanto Expansion Pak content (docs/proposals.md §1)
 ifeq ($(KEP),1)
 RGBASMFLAGS += -D _KEP
