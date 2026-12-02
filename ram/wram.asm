@@ -646,7 +646,16 @@ wLowHealthAlarmDisabled:: db
 
 wPlayerMonMinimized:: db
 
+IF DEF(_EXP_BAR)
+wEXPBarPixelLength:: db
+wEXPBarBaseEXP:: ds 3
+wEXPBarCurEXP:: ds 3
+wEXPBarNeededEXP:: ds 3
+wEXPBarKeepFullFlag:: db
+	ds 2
+ELSE
 	ds 13
+ENDC
 
 UNION
 ; the amount of damage accumulated by the enemy while biding

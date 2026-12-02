@@ -163,8 +163,8 @@ make RGBDS=rgbds-1.0.4/
 
 ```bash
 make tidy
-make POLISHED_YELLOW=1     # Japanese cartridge's GBC colors, in-game randomizer, 60 fps overworld
-make POLISHED_YELLOW_DX=1  # per-tile GBC colors with Crystal's Pokémon colors, in-game randomizer, 60 fps overworld
+make POLISHED_YELLOW=1     # Japanese cartridge's GBC colors, in-game randomizer, 60 fps overworld, EXP bar
+make POLISHED_YELLOW_DX=1  # per-tile GBC colors with Crystal's Pokémon colors, in-game randomizer, 60 fps overworld, EXP bar
 ```
 
 | | `POLISHED_YELLOW` | `POLISHED_YELLOW_DX` |
@@ -174,6 +174,7 @@ make POLISHED_YELLOW_DX=1  # per-tile GBC colors with Crystal's Pokémon colors,
 | `CRYSTAL=1`: Pokémon colors from Crystal | | ✓ |
 | `RANDOMIZER=1`: randomizer options when starting a new game | ✓ | ✓ |
 | `FPS60=1`: overworld drawn at 60 fps | ✓ | ✓ |
+| `EXP_BAR=1`: an EXP bar in battle | ✓ | ✓ |
 
 The individual flags (and `MASCOT=CLEFAIRY`, `KEP=1`) still work on their own for development.
 Run `make tidy` when switching options. These ROMs won't match the original checksum.

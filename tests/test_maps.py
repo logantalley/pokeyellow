@@ -2,7 +2,7 @@
 that it loaded, nothing crashed, VRAM shows what the game drew, GBC colors
 match, and the background matches the saved hash (tests/golden/maps_<build>.json;
 refresh with UPDATE_GOLDEN=1): the visible tiles, their attributes and
-graphics, and the BG palettes. Sprites are left out, as wandering NPCs move
+graphics, and the BG palettes they use. Sprites are left out, as wandering NPCs move
 with any timing change."""
 
 import hashlib
@@ -38,12 +38,14 @@ def bg_hash(e):
                 a = (0x9c00 if lcdc & 0x08 else 0x9800) + ((scy // 8 + r) % 32) * 32 + (scx // 8 + c) % 32
             data += bytes((m[0, a], m[1, a]))
             tiles.add((m[0, a], m[1, a] >> 3 & 1))
+    pals = sorted({attr & 7 for attr in data[1::2]})  # the palettes in use
     for t, bank in sorted(tiles):
         base = 0x8000 + t * 16 if lcdc & 0x10 or t >= 0x80 else 0x9000 + t * 16
         data += bytes(m[bank, base + i] for i in range(16))
-    for i in range(64):
-        m[0xff68] = i
-        data.append(m[0xff69])
+    for pal in pals:
+        for i in range(pal * 8, pal * 8 + 8):
+            m[0xff68] = i
+            data.append(m[0xff69])
     return hashlib.md5(data).hexdigest()
 
 

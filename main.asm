@@ -217,6 +217,9 @@ INCLUDE "engine/events/hidden_events/indigo_plateau_hq.asm"
 SECTION "Battle Engine 7", ROMX
 
 INCLUDE "engine/battle/experience.asm"
+IF DEF(_EXP_BAR)
+INCLUDE "engine/battle/exp_bar.asm"
+ENDC
 
 
 SECTION "Diploma", ROMX
