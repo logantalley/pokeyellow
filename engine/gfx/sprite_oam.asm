@@ -1,3 +1,16 @@
+IF DEF(_FPS60)
+VBlankOAM::
+; OAM DMA, then PrepareOAMData. after a long `di` (Pikachu's cries) V-blank
+; can start while the screen is being drawn: a DMA mid-screen tears sprites
+; in half, and sprites move every frame at 60 fps, so keep last frame's OAM.
+; (a little past V-blank, in the top 8 lines, is still fine.)
+	ldh a, [rLY]
+	sub 8
+	cp LY_VBLANK - 8
+	call nc, hDMARoutine
+	; fallthrough
+ENDC
+
 PrepareOAMData::
 IF DEF(_GBC)
 	call GBC_VBlankTail

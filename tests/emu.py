@@ -161,6 +161,39 @@ class Emu:
                 self.press('a', 25)
         raise TimeoutError('new game did not reach the bedroom')
 
+    def step(self, direction, n=1):
+        for _ in range(n):
+            self.pb.button_press(direction)
+            self.wait(16)
+            self.pb.button_release(direction)
+            self.wait(2)
+
+    # walk toward (x, y) on the current map, around simple obstacles
+    def walk_to(self, x, y, limit=40):
+        mapid = self['wCurMap']
+        for _ in range(limit):
+            cx, cy = self['wXCoord'], self['wYCoord']
+            if self['wCurMap'] != mapid or (cx, cy) == (x, y):
+                return
+            dirs = [d for d, want in (('up', cy > y), ('down', cy < y), ('right', cx < x), ('left', cx > x)) if want]
+            for d in dirs:
+                self.step(d)
+                if (self['wXCoord'], self['wYCoord']) != (cx, cy) or self['wCurMap'] != mapid:
+                    break
+
+    # new game, out of the house, north until Oak stops you (a wild Pikachu cries)
+    def to_oak(self, randomize=False):
+        self.new_game(randomize)
+        self.walk_to(7, 1)        # stairs
+        self.wait(120)
+        self.walk_to(3, 7)        # front door
+        self.step('down')
+        self.wait(120)
+        self.step('down')
+        self.step('right', 3)
+        self.walk_to(10, 2)
+        self.step('up', 6)
+
     # player has control: no text box and the overworld loop is waiting on input
     def idle(self):
         for _ in range(3):

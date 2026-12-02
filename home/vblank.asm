@@ -36,11 +36,18 @@ ENDC
 	call VBlankCopy
 	call VBlankCopyDouble
 	call UpdateMovingBgTiles
+IF DEF(_FPS60)
+	ld a, BANK(VBlankOAM)
+	ldh [hLoadedROMBank], a
+	ld [rROMB], a
+	call VBlankOAM
+ELSE
 	call hDMARoutine
 	ld a, BANK(PrepareOAMData)
 	ldh [hLoadedROMBank], a
 	ld [rROMB], a
 	call PrepareOAMData
+ENDC
 
 	; VBlank-sensitive operations end.
 	call TrackPlayTime ; keep track of time played
