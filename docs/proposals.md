@@ -168,7 +168,11 @@ picked for the original species. Link battles are untouched.
 Item balls (`PickUpItem`, by map and object) and hidden items (`HiddenItems`,
 by map and index) become any non-key item or TM; key items and HMs stay.
 
-Plan, one PR each: the menu and saved state; wild Pokémon (SAME is a seeded
-bijection on dex numbers, `(a·x + b) mod 151`, skipping legendaries); trainer
-parties; item balls and hidden items. Marts stay out: their list loader is in
+Plan, one PR each: the menu and saved state; wild Pokémon; trainer parties;
+item balls and hidden items.
+
+Pokémon only become others of similar strength: `tools/rando_tiers.py` ranks
+them by base stat total into tiers of 16 (`data/randomizer/bst_tiers.asm`).
+SAME is a seeded bijection within each tier, `(a·p + b) mod size`, skipping
+legendaries; RANDOM and trainers pick a random member of the original's tier. Marts stay out: their list loader is in
 ROM0, which is full.

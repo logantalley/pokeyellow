@@ -1,11 +1,15 @@
-; Seeded species swaps, computed as the game reads its data.
-; SAME:   dex' = (A*x + B) mod 151 + 1 on x = dex - 1, a bijection; legendaries
-;         are skipped by applying it again (cycle walking).
-; RANDOM: a 16-bit xorshift hash of (seed, category, context bytes).
+; Seeded species swaps, computed as the game reads its data. Pokémon only
+; become others of similar strength: the same tier of 16 in RandoByBST
+; (base stat total order; the strongest tier has 7).
+; SAME:   rank in tier p' = (A*p + B) mod size, a bijection; legendaries are
+;         skipped by applying it again (cycle walking).
+; RANDOM: a 16-bit xorshift hash of (seed, category, context bytes) picks a
+;         rank in the tier.
 ; Trainers: RANDOM by (class, number, party slot).
 ; Items: item balls by (map, object), hidden items by (map, index).
 
-DEF RANDO_NUM_DEX EQU NUM_POKEMON
+DEF RANDO_TIER_SIZE EQU 16
+DEF RANDO_TOP_TIER EQU (NUM_POKEMON - 1) & -RANDO_TIER_SIZE
 
 ; wGrassMons/wWaterMons, after LoadWildData
 RandomizeWildMons::
@@ -47,6 +51,8 @@ RandomizeTrainerMon::
 	ld b, a
 	ld a, [wTrainerNo]
 	ld c, a
+	ld a, [wCurPartySpecies]
+	ld d, a
 	ld a, [wEnemyPartyCount] ; party slot
 	swap a
 	or RANDO_HASH_TRAINER
@@ -113,62 +119,74 @@ RandoItem:
 
 ; a = species, c = slot -> a = species
 RandoWildSpecies:
-	ld b, a
+	ld d, a
 	ld a, [wRandomizerOptions]
 	and RANDO_WILD_MASK
 	cp RANDO_WILD_SAME
-	ld a, b
+	ld a, d
 	jr z, RandoSameSpecies
 	ld a, [wCurMap]
 	ld b, a
 	ld a, RANDO_HASH_WILD
 	; fallthrough
 
-; a = category, b and c = context -> a = random species
+; d = species, a = category, b and c = context -> a = species from d's tier
 RandoHashSpecies:
+	push de
 	call RandoHash
-.retry
-	; dex = hash mod 151 + 1 (256 = 105 mod 151)
+	pop de
 	push hl
-	ld a, h
-	call RandoMod151
-	ld d, a
-	ld e, 105
-	call RandoMulMod151
-	ld b, a
+	ld a, d
+	call RandoTier
+	pop hl
+.retry
 	ld a, l
-	call RandoMod151
+	call RandoModC
 	add b
-	call RandoMod151Carry
-	inc a
+	push hl
+	call RandoRankToDex
 	pop hl
 	call RandoAllowed
 	jr nc, RandoDexToIndex
 	call RandoXorshift
 	jr .retry
 
-; a = species -> a = species, same replacement everywhere
+; a = species -> a = species, the same replacement everywhere
 RandoSameSpecies:
-	call RandoIndexToDex
-	ld e, a
-	dec e
+	call RandoTier
 .again
-	; d = A = seed[0] mod 150 + 1, B = seed[1] mod 151
+	; A < size and coprime to it: odd for 16, 1-6 for the top tier's 7
 	ld a, [wRandomizerSeed]
-	cp 150
-	jr c, .gotA
-	sub 150
+	bit 4, c
+	jr z, .top
+	and RANDO_TIER_SIZE - 1
+	or 1
+	jr .gotA
+.top
+	cp 6
+	jr c, .mod6
+	sub 6
+	jr .top
+.mod6
+	inc a
 .gotA
-	inc a
 	ld d, a
-	call RandoMulMod151
-	ld b, a
+	; B, varied by tier
 	ld a, [wRandomizerSeed + 1]
-	call RandoMod151
 	add b
-	call RandoMod151Carry
+	call RandoModC
+	; p' = (A * p + B) mod size
+	inc e
+.mul
+	dec e
+	jr z, .gotRank
+	add d
+	call RandoModC
+	jr .mul
+.gotRank
 	ld e, a
-	inc a
+	add b
+	call RandoRankToDex
 	call RandoAllowed
 	jr c, .again
 	; fallthrough
@@ -195,17 +213,15 @@ RandoIndexToDex:
 	ld a, [hl]
 	ret
 
-; a = dex -> carry if not allowed (a legendary, unless they're on)
+; a = dex -> carry if not allowed (a legendary, unless they're on);
+; preserves bc, de, hl
 RandoAllowed:
+	push hl
+	push bc
 	ld b, a
 	ld a, [wRandomizerOptions]
 	bit B_RANDO_LEGENDARIES, a
-	ld a, b
-	jr z, .no
-	and a ; carry clear
-	ret
-.no
-	push hl
+	jr nz, .ok
 	ld hl, RandoLegendaries
 .check
 	ld a, [hli]
@@ -213,53 +229,62 @@ RandoAllowed:
 	jr z, .ok
 	cp b
 	jr nz, .check
-	pop hl
 	ld a, b
+	pop bc
+	pop hl
 	scf
 	ret
 .ok
-	pop hl
 	ld a, b
+	pop bc
+	pop hl
+	and a ; carry clear
 	ret
 
 RandoLegendaries:
 	db DEX_ARTICUNO, DEX_ZAPDOS, DEX_MOLTRES, DEX_MEWTWO, DEX_MEW, 0
 
-; d * e mod 151 (d, e < 151)
-RandoMulMod151:
-	xor a
-	ld c, 8
-.loop
-	add a
-	jr c, .sub1
-	cp RANDO_NUM_DEX
-	jr c, .bit
-.sub1
-	sub RANDO_NUM_DEX
-.bit
-	sla e
-	jr nc, .next
-	add d
-	jr c, .sub2
-	cp RANDO_NUM_DEX
-	jr c, .next
-.sub2
-	sub RANDO_NUM_DEX
-.next
-	dec c
-	jr nz, .loop
+; a = species -> b = its tier's first rank, c = tier size, e = rank in tier
+RandoTier:
+	call RandoIndexToDex
+	dec a
+	ld c, a
+	ld b, 0
+	ld hl, RandoBSTRank
+	add hl, bc
+	ld a, [hl]
+	ld e, a
+	and -RANDO_TIER_SIZE
+	ld b, a
+	ld a, e
+	and RANDO_TIER_SIZE - 1
+	ld e, a
+	ld c, RANDO_TIER_SIZE
+	ld a, b
+	cp RANDO_TOP_TIER
+	ret c
+	ld c, NUM_POKEMON - RANDO_TOP_TIER
 	ret
 
-; a mod 151, for a sum that may have carried past 255
-RandoMod151Carry:
-	jr nc, RandoMod151
-	sub RANDO_NUM_DEX
+; a = rank -> a = dex
+RandoRankToDex:
+	ld hl, RandoByBST
+	add l
+	ld l, a
+	jr nc, .noCarry
+	inc h
+.noCarry
+	ld a, [hl]
 	ret
-RandoMod151:
-	cp RANDO_NUM_DEX
+
+; a mod c
+RandoModC:
+	cp c
 	ret c
-	sub RANDO_NUM_DEX
-	ret
+	sub c
+	jr RandoModC
+
+INCLUDE "data/randomizer/bst_tiers.asm"
 
 ; hl = hash(seed, a, b, c)
 RandoHash:
