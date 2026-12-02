@@ -1227,6 +1227,10 @@ SlideDownFaintedMonPic:
 	push bc
 	push de
 	push hl
+IF DEF(_FIX_TEARING)
+	xor a
+	ldh [hAutoBGTransferEnabled], a
+ENDC
 	ld b, PIC_HEIGHT - 1 ; number of rows
 .rowLoop
 	push bc
@@ -1250,9 +1254,19 @@ SlideDownFaintedMonPic:
 	jr nz, .rowLoop
 	ld bc, SCREEN_WIDTH
 	add hl, bc
+IF DEF(_FIX_TEARING)
+	push hl
+ENDC
 	ld de, SevenSpacesText
 	call PlaceString
+IF DEF(_FIX_TEARING)
+	pop hl
+	ld b, PIC_HEIGHT
+	call BattleCoreSyncRows ; one frame
+	ld c, 1
+ELSE
 	ld c, 2
+ENDC
 	call DelayFrames
 	pop hl
 	pop de
@@ -1277,6 +1291,10 @@ SlideTrainerPicOffScreen:
 .slideStepLoop ; each iteration, the trainer pic is slid one tile left/right
 	push bc
 	push hl
+IF DEF(_FIX_TEARING)
+	xor a
+	ldh [hAutoBGTransferEnabled], a
+ENDC
 	ld b, PIC_HEIGHT ; number of rows
 .rowLoop
 	push hl
@@ -1303,13 +1321,47 @@ SlideTrainerPicOffScreen:
 	add hl, de
 	dec b
 	jr nz, .rowLoop
+IF DEF(_FIX_TEARING)
+	pop hl
+	push hl
+	ld b, PIC_HEIGHT
+	call BattleCoreSyncRows ; one frame
+	ld c, 1
+ELSE
 	ld c, 2
+ENDC
 	call DelayFrames
 	pop hl
 	pop bc
 	dec c
 	jr nz, .slideStepLoop
 	ret
+
+IF DEF(_FIX_TEARING)
+	tear_free_helpers BattleCore
+
+; farcall targets for the battle animations and screen effects
+SyncMonPicRows::
+; the whose-turn mon's pic area (rows 0-6 or 5-11), in one V-blank
+	ldh a, [hWhoseTurn]
+	and a
+	hlcoord 0, 5
+	jr z, .player
+	hlcoord 0, 0
+.player
+	ld b, PIC_HEIGHT
+	jp BattleCoreSyncRows
+
+WriteWXAtVBlank::
+; e = new rWX
+	ld a, e
+	jp BattleCoreWriteWX
+
+WriteWYAtVBlank::
+; e = new rWY
+	ld a, e
+	jp BattleCoreWriteWY
+ENDC
 
 ; send out a trainer's mon
 EnemySendOut:

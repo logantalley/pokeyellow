@@ -553,18 +553,34 @@ AnimationShakeScreenHorizontallySlow:
 .loop1
 	ldh a, [rWX]
 	inc a
+IF DEF(_FIX_TEARING)
+	ld e, a
+	push bc
+	farcall WriteWXAtVBlank ; one frame
+	pop bc
+	call DelayFrame
+ELSE
 	ldh [rWX], a
 	ld c, 2
 	call DelayFrames
+ENDC
 	dec b
 	jr nz, .loop1
 	pop bc
 .loop2
 	ldh a, [rWX]
 	dec a
+IF DEF(_FIX_TEARING)
+	ld e, a
+	push bc
+	farcall WriteWXAtVBlank ; one frame
+	pop bc
+	call DelayFrame
+ELSE
 	ldh [rWX], a
 	ld c, 2
 	call DelayFrames
+ENDC
 	dec b
 	jr nz, .loop2
 	pop bc
@@ -1531,6 +1547,10 @@ AnimationShakeBackAndForth:
 AnimationMoveMonHorizontally:
 ; Shifts the mon's sprite horizontally to a fixed location. Used by lots of
 ; animations like Tackle/Body Slam.
+IF DEF(_FIX_TEARING)
+	xor a
+	ldh [hAutoBGTransferEnabled], a
+ENDC
 	call AnimationHideMonPic
 	ldh a, [hWhoseTurn]
 	and a
@@ -1543,11 +1563,19 @@ AnimationMoveMonHorizontally:
 	call GetTileIDList
 	pop hl
 	call CopyPicTiles
+IF DEF(_FIX_TEARING)
+	ld c, 2
+ELSE
 	ld c, 3
+ENDC
 	jp DelayFrames
 
 AnimationResetMonPosition:
 ; Resets the mon's sprites to be located at the normal coordinates.
+IF DEF(_FIX_TEARING)
+	xor a
+	ldh [hAutoBGTransferEnabled], a
+ENDC
 	ldh a, [hWhoseTurn]
 	and a
 	ld a, 5 * SCREEN_WIDTH + 2
@@ -1849,6 +1877,10 @@ MinimizedMonSpriteEnd:
 
 AnimationSlideMonDownAndHide:
 ; Slides the mon's sprite down and disappears. Used in Acid Armor.
+IF DEF(_FIX_TEARING)
+	xor a
+	ldh [hAutoBGTransferEnabled], a
+ENDC
 	ld a, TILEMAP_SLIDE_DOWN_MON_PIC_7X5
 	ld c, 2
 .loop
@@ -1888,6 +1920,10 @@ _AnimationSlideMonOff:
 	ld d, 8 ; d's value is unused
 .slideLoop ; iterates once for each time the pic slides by one tile
 	push hl
+IF DEF(_FIX_TEARING)
+	xor a
+	ldh [hAutoBGTransferEnabled], a
+ENDC
 	ld b, 7
 .rowLoop ; iterates once for each row
 	ld c, 8
@@ -1909,9 +1945,17 @@ _AnimationSlideMonOff:
 	pop de
 	dec b
 	jr nz, .rowLoop
+IF DEF(_FIX_TEARING)
+	farcall SyncMonPicRows ; one frame
+	ld a, [wSlideMonDelay]
+	dec a
+	ld c, a
+	call nz, DelayFrames
+ELSE
 	ld a, [wSlideMonDelay]
 	ld c, a
 	call DelayFrames
+ENDC
 	pop hl
 	dec d
 	dec e
@@ -2445,11 +2489,26 @@ CopyDownscaledMonTiles:
 CopyTileIDs_NoBGTransfer:
 	xor a
 	ldh [hAutoBGTransferEnabled], a
+IF DEF(_FIX_TEARING)
+	call CopyTileIDsRaw
+	farjp SyncMonPicRows
+
+; b = number of rows
+; c = number of columns
+CopyTileIDs:
+	call CopyTileIDsRaw
+	ld a, $1
+	ldh [hAutoBGTransferEnabled], a
+	ret
+
+CopyTileIDsRaw:
+ELSE
 ; fall through
 
 ; b = number of rows
 ; c = number of columns
 CopyTileIDs:
+ENDC
 	push hl
 .rowLoop
 	push bc
@@ -2469,10 +2528,16 @@ CopyTileIDs:
 	pop bc
 	dec b
 	jr nz, .rowLoop
+IF DEF(_FIX_TEARING)
+	pop hl
+	ret
+ELSE
 	ld a, $1
 	ldh [hAutoBGTransferEnabled], a
 	pop hl
 	ret
+ENDC
+
 
 INCLUDE "data/tilemaps.asm"
 

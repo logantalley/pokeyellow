@@ -35,8 +35,16 @@ PredefShakeScreenVertically:
 	ldh a, [hMutateWY]
 	xor b
 	ldh [hMutateWY], a
+IF DEF(_FIX_TEARING)
+	ld e, a
+	push bc
+	farcall WriteWYAtVBlank ; one frame
+	pop bc
+	ld c, 2
+ELSE
 	ldh [rWY], a
 	ld c, 3
+ENDC
 	jp DelayFrames
 
 PredefShakeScreenHorizontally:
@@ -55,9 +63,14 @@ PredefShakeScreenHorizontally:
 	jr nz, .loop
 
 ; restore normal WX
+IF DEF(_FIX_TEARING)
+	ld e, 7
+	farjp WriteWXAtVBlank
+ELSE
 	ld a, 7
 	ldh [rWX], a
 	ret
+ENDC
 
 .MutateWX
 	ldh a, [hMutateWX]
@@ -68,6 +81,14 @@ PredefShakeScreenHorizontally:
 	xor a ; zero a if it's negative
 .skipZeroing
 	add 7
+IF DEF(_FIX_TEARING)
+	ld e, a
+	push bc
+	farcall WriteWXAtVBlank ; one frame
+	pop bc
+	ld c, 3
+ELSE
 	ldh [rWX], a
 	ld c, 4
+ENDC
 	jp DelayFrames

@@ -138,6 +138,10 @@ endif
 ifeq ($(GBC),1)
 RGBASMFLAGS += -D _GBC
 endif
+# `FIX_TEARING=1`: battle pics slide and shake without tearing
+ifeq ($(FIX_TEARING),1)
+RGBASMFLAGS += -D _FIX_TEARING
+endif
 
 $(pokeyellow_debug_obj): RGBASMFLAGS += -D _DEBUG
 $(pokeyellow_vc_obj):    RGBASMFLAGS += -D _YELLOW_VC

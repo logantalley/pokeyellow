@@ -65,3 +65,4 @@ ENDC
 IF DEF(_GBC)
 INCLUDE "constants/gbc_constants.asm"
 ENDC
+INCLUDE "macros/tear_free.asm"

@@ -9,6 +9,10 @@ StarterPikachuBattleEntranceAnimation:
 	ld d, 7 * 13
 	push bc
 	push hl
+IF DEF(_FIX_TEARING)
+	xor a
+	ldh [hAutoBGTransferEnabled], a
+ENDC
 .loop2
 	call .PlaceColumn
 	dec hl
@@ -17,7 +21,12 @@ StarterPikachuBattleEntranceAnimation:
 	ld d, a
 	dec c
 	jr nz, .loop2
+IF DEF(_FIX_TEARING)
+	farcall SyncMonPicRows ; one frame (hWhoseTurn is 0)
+	ld c, 1
+ELSE
 	ld c, 2
+ENDC
 	call DelayFrames
 	pop hl
 	pop bc
