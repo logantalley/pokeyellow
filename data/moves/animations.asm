@@ -164,6 +164,9 @@ AttackAnimationPointers:
 	dw SuperFangAnim
 	dw SlashAnim
 	dw SubstituteAnim
+IF DEF(_KEP)
+	INCLUDE "data/kep/move_anim_pointers.asm"
+ENDC
 	dw StruggleAnim
 	assert_table_length NUM_ATTACKS
 	dw ShowPicAnim
@@ -1273,3 +1276,7 @@ ThrowRockAnim:
 ThrowBaitAnim:
 	battle_anim BARRAGE, SUBANIM_0_SAFARI_BAIT, 0, 3
 	db -1 ; end
+
+IF DEF(_KEP)
+INCLUDE "data/kep/move_anims.asm"
+ENDC

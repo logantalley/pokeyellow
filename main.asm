@@ -319,6 +319,13 @@ INCLUDE "data/moves/animations.asm"
 INCLUDE "data/battle_anims/subanimations.asm"
 INCLUDE "data/battle_anims/frame_blocks.asm"
 
+IF DEF(_KEP)
+SECTION "Slot Machine Tiles 2", ROMX
+SlotMachineTiles2:
+	INCBIN "gfx/slots/slots_2.2bpp"
+SlotMachineTiles2End:
+ENDC
+
 
 SECTION "BG Map Attributes (Debug)", ROMX
 
