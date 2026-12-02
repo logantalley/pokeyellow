@@ -11,6 +11,19 @@ IF DEF(_GBC)
 	push af
 	ld de, .gbc
 	push de
+	; with GBC colors already showing, sending the overworld packets would
+	; flash the stock palettes for a few frames: only refresh the GBC colors
+	cp SET_PAL_OVERWORLD
+	jr nz, .send
+	ldh a, [hOnCGB]
+	and a
+	jr z, .sendOverworld
+	farcall GBC_IsOn
+	ld a, SET_PAL_OVERWORLD
+	jp c, SetPal_Overworld ; returns to .gbc
+.sendOverworld
+	ld a, SET_PAL_OVERWORLD
+.send
 ENDC
 	ld l, a
 	ld h, 0
@@ -363,6 +376,10 @@ YellowIntroPaletteAction::
 	ret
 
 LoadOverworldPikachuFrontpicPalettes::
+IF DEF(_GBC)
+	farcall GBC_PikachuPortrait
+	ret c
+ENDC
 	ld hl, PalPacket_Empty
 	ld de, wPalPacket
 	ld bc, $10
