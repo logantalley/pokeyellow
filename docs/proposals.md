@@ -144,3 +144,22 @@ Steps:
 
 The randomizer can then offer "random mascot" by writing the profile's fields,
 using the same module pattern.
+
+## 4. In-game randomizer (`make RANDOMIZER=1`)
+
+Like polishedcrystal's new-game options, a menu before Oak's speech picks
+randomizer options and a 4-digit hex seed, saved with the game. The ROM isn't
+rewritten: species and items are swapped as the game reads them, from the seed.
+
+| Row | Values |
+|---|---|
+| WILD | OFF, SAME (one replacement per species, whole game), RANDOM (per area and slot) |
+| TRAINERS | OFF, ON |
+| ITEMS | OFF, ON (item balls and hidden items; key items never change) |
+| LEGENDARY | NO, YES |
+| SEED | left/right change the marked digit, A moves the mark, SELECT rolls |
+
+Plan, one PR each: the menu and saved state; wild Pokémon (SAME is a seeded
+bijection on dex numbers, `(a·x + b) mod 151`, skipping legendaries); trainer
+parties; item balls and hidden items. Marts stay out: their list loader is in
+ROM0, which is full.

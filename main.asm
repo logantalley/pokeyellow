@@ -181,6 +181,9 @@ INCLUDE "engine/movie/trade.asm"
 INCLUDE "engine/movie/intro.asm"
 INCLUDE "engine/movie/trade2.asm"
 INCLUDE "engine/menus/options.asm"
+IF DEF(_RANDOMIZER)
+INCLUDE "engine/randomizer/menu.asm"
+ENDC
 
 
 SECTION "Pokédex Rating", ROMX
