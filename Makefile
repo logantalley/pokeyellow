@@ -104,6 +104,10 @@ endif
 ifeq ($(KEP),1)
 RGBASMFLAGS += -D _KEP
 endif
+# `RANDOMIZER=1`: randomizer options when starting a new game
+ifeq ($(RANDOMIZER),1)
+RGBASMFLAGS += -D _RANDOMIZER
+endif
 # `MASCOT=CLEFAIRY`: another species as the starter that follows you
 ifdef MASCOT
 RGBASMFLAGS += -D MASCOT=$(MASCOT)

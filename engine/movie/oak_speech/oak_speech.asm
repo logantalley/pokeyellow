@@ -58,6 +58,9 @@ OakSpeech:
 	call LoadTextBoxTilePatterns
 	call PrepareOakSpeech
 	predef InitPlayerData2
+IF DEF(_RANDOMIZER)
+	callfar RandomizerMenu
+ENDC
 	ld hl, wNumBoxItems
 	ld a, POTION
 	ld [wCurItem], a

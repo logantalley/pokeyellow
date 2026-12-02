@@ -2294,7 +2294,14 @@ wRoute18Gate1FCurScript:: db
 	ds 78
 wGameProgressFlagsEnd::
 
+IF DEF(_RANDOMIZER)
+wRandomizerOptions:: db
+wRandomizerSeed:: dw
+wRandomizerDigit:: db ; menu only
+	ds 56 - 4
+ELSE
 	ds 56
+ENDC
 
 wObtainedHiddenItemsFlags:: flag_array MAX_HIDDEN_ITEMS
 
