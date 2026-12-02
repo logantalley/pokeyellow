@@ -99,6 +99,11 @@ PickPokeball:
 	ret
 
 WritePokeballOAMData:
+IF DEF(_GBC)
+	push hl
+	farcall GBC_LoadPokeballPal
+	pop hl
+ENDC
 	ld de, wBuffer
 	ld c, PARTY_LENGTH
 .loop

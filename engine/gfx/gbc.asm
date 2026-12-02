@@ -780,6 +780,95 @@ GBC_BuildPalsNow::
 	ldh [rWBK], a
 	reti ; ei
 
+GBC_EmoteBubble::
+; the emotion bubble (wShadowOAM 0-3) gets an OBJ palette no other sprite
+; uses, colored like the DMG's: every overworld palette's color 1 is skin
+	ldh a, [hOnCGB]
+	and a
+	ret z
+	wram2_on
+	ld a, [wGBCOn]
+	ld b, a
+	wram2_off
+	ld a, b
+	and a
+	ret z
+	ld hl, wShadowOAM + 4 * OBJ_SIZE + OAMA_FLAGS
+	ld b, OAM_COUNT - 4
+	ld c, 0 ; palettes in use
+.scan
+	ld a, [hl]
+	call .bit
+	or c
+	ld c, a
+	ld a, l
+	add OBJ_SIZE
+	ld l, a
+	dec b
+	jr nz, .scan
+	ld b, 7
+.find
+	ld a, b
+	call .bit
+	and c
+	jr z, .found
+	dec b
+	bit 7, b
+	jr z, .find
+	ret ; all 8 in use
+.found
+	ld hl, wShadowOAM + OAMA_FLAGS
+	ld c, 4
+.attr
+	ld a, [hl]
+	and ~OAM_PALETTE
+	or b
+	ld [hl], a
+	ld a, l
+	add OBJ_SIZE
+	ld l, a
+	dec c
+	jr nz, .attr
+	ld a, b
+	add a
+	add a
+	add a
+	add LOW(wGBCObjBuf)
+	ld e, a
+	ld d, HIGH(wGBCObjBuf)
+	ld hl, .pal
+	ld c, PAL_SIZE
+	call GBC_Copy
+	wram2_on
+	ld a, 1
+	ld [wGBCObjDirty], a
+	wram2_off
+	ret
+
+.bit
+; a = 1 << (a & 7)
+	and OAM_PALETTE
+	inc a
+	ld e, a
+	xor a
+	scf
+.shift
+	rla
+	dec e
+	jr nz, .shift
+	ret
+
+.pal
+	RGB 31,31,31, 31,31,31, 21,21,21, 00,00,00
+
+GBC_RestoreObjPals::
+; after GBC_EmoteBubble
+	wram2_on
+	ld a, [wGBCOn]
+	ld [wGBCBuildObj], a
+	wram2_off
+	ret
+
 GBC_IsOn::
 ; carry: overworld tile colors are on
 	wram2_on
