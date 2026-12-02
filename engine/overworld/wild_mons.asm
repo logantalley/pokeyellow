@@ -25,9 +25,18 @@ LoadWildData::
 	ld a, [hli]
 	ld [wWaterRate], a
 	and a
+IF DEF(_RANDOMIZER)
+	jr z, .done
+	ld de, wWaterMons
+	ld bc, WILDDATA_LENGTH - 1
+	call CopyData
+.done
+	farjp RandomizeWildMons
+ELSE
 	ret z        ; if no water data, we're done
 	ld de, wWaterMons  ; otherwise, load surfing data
 	ld bc, WILDDATA_LENGTH - 1
 	jp CopyData
+ENDC
 
 INCLUDE "data/wild/grass_water.asm"
