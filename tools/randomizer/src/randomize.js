@@ -28,7 +28,9 @@ const SAME_TYPE_CHANCE = 0.5;
 const TYPES = Object.keys(TYPE_NAMES).map(Number);
 
 export function randomize(romBytes, symText, options) {
-  const opts = { ...DEFAULT_OPTIONS, ...options };
+  // per-group merge, so partial options keep the other defaults
+  const opts = Object.fromEntries(Object.entries(DEFAULT_OPTIONS).map(([k, d]) =>
+    [k, typeof d === 'object' ? { ...d, ...options?.[k] } : options?.[k] ?? d]));
   const rom = new Rom(romBytes, symText);
   const rng = makeRng(opts.seed || String(Date.now()));
   const species = loadSpecies(rom);

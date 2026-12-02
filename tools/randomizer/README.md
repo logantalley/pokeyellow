@@ -14,4 +14,8 @@ python3 -m http.server -d tools/randomizer
 node tools/randomizer/test/run.mjs pokeyellow.gbc pokeyellow.sym
 ```
 
+The settings string after a run holds the seed and options: paste it and
+press Apply to make the same ROM from the same build. Tick the IPS option to
+also get a patch against your input ROM.
+
 ES modules need a server; opening `index.html` as a file won't load them.

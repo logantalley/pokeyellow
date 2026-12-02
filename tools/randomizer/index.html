@@ -18,6 +18,7 @@
   legend { font-weight: 600; padding: 0 4px; }
   label { display: block; margin: 6px 0; }
   select, input[type=text] { max-width: 100%; font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--fg); }
+  button[type=button] { padding: 4px 10px; }
   button { font: inherit; font-weight: 600; padding: 8px 16px; border: 0; border-radius: 6px; background: var(--accent); color: #222; cursor: pointer; }
   button:disabled { opacity: .5; cursor: default; }
   #status { color: var(--muted); margin-left: 8px; }
@@ -27,7 +28,7 @@
 <body>
 <main>
   <h1>Yellow Randomizer</h1>
-  <p class="lede">Randomizes wild Pokémon, trainer parties, movesets, TMs and items in a pokeyellow ROM in your browser, using Universal Pokemon Randomizer ZX's rules. Nothing is uploaded.</p>
+  <p class="lede">Randomizes wild Pokémon, trainer parties, movesets, TMs and items in a pokeyellow ROM in your browser, using Universal Pokemon Randomizer ZX's rules. Nothing is uploaded. Share the settings string (it includes the seed) to let others make the same ROM from the same build.</p>
 
   <form id="form">
     <fieldset>
@@ -35,6 +36,8 @@
       <label>ROM (.gbc) <input type="file" name="rom" accept=".gbc,.gb" required></label>
       <label>Symbols (.sym from the same build) <input type="file" name="sym" accept=".sym" required></label>
       <label>Seed <input type="text" name="seed" placeholder="random"></label>
+      <label>Settings string <input type="text" id="settings" placeholder="YR1-…" size="32"> <button type="button" id="apply">Apply</button></label>
+      <label><input type="checkbox" name="ips"> Also download an IPS patch</label>
     </fieldset>
 
     <fieldset>
