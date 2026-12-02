@@ -27,7 +27,7 @@
 <body>
 <main>
   <h1>Yellow Randomizer</h1>
-  <p class="lede">Randomizes wild Pokémon, trainer parties, movesets and TMs in a pokeyellow ROM in your browser, using Universal Pokemon Randomizer ZX's rules. Nothing is uploaded.</p>
+  <p class="lede">Randomizes wild Pokémon, trainer parties, movesets, TMs and items in a pokeyellow ROM in your browser, using Universal Pokemon Randomizer ZX's rules. Nothing is uploaded.</p>
 
   <form id="form">
     <fieldset>
@@ -96,6 +96,24 @@
       </label>
       <label><input type="checkbox" name="tms.keepHMs" checked> Keep HM compatibility (avoids getting stuck)</label>
       <label><input type="checkbox" name="tms.noGameBreaking" checked> No Sonic Boom or Dragon Rage TMs</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Items</legend>
+      <label>Field items (item balls and hidden items)
+        <select name="items.field">
+          <option value="unchanged">Unchanged</option>
+          <option value="shuffle">Shuffle</option>
+          <option value="random">Random</option>
+        </select>
+      </label>
+      <label>Marts
+        <select name="items.marts">
+          <option value="unchanged">Unchanged</option>
+          <option value="random">Random</option>
+        </select>
+      </label>
+      <label><input type="checkbox" name="items.keepBalls" checked> Marts keep their Poké Balls</label>
     </fieldset>
 
     <button type="submit">Randomize</button><span id="status"></span>

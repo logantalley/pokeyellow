@@ -1,6 +1,6 @@
 // Game text -> string (enough of the charmap for names).
 
-const SPECIAL = { 0x7f: ' ', 0xe0: "'", 0xe3: '-', 0xe8: '.', 0xef: '♂', 0xf5: '♀' };
+const SPECIAL = { 0x7f: ' ', 0xe0: "'", 0xe3: '-', 0xba: 'é', 0xe8: '.', 0xef: '♂', 0xf5: '♀' };
 
 export function decodeText(rom, off, max) {
   let s = '';
