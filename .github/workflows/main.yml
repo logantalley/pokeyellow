@@ -39,16 +39,30 @@ jobs:
           rm -rf rgbds
 
       - name: Compare
-        if: ${{ github.repository_owner == 'pret' }}
         run: |
           make DEBUG=1 -j$(nproc) compare
           .github/checkdiff.sh
 
-      - name: Make
-        if: ${{ github.repository_owner != 'pret' }}
+      - name: Build test ROMs
+        run: tests/build_roms.sh
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Test
         run: |
-          make -j$(nproc)
-          .github/checkdiff.sh
+          pip install -r tests/requirements.txt
+          python -m pytest tests
+          node tools/randomizer/test/run.mjs tests/roms/default.gbc tests/roms/default.sym
+
+      - name: Upload failed screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-screenshots
+          path: tests/out/
+          if-no-files-found: ignore
 
       - name: Checkout symbols
         if: ${{ github.repository_owner == 'pret' && github.event_name == 'push' }}
