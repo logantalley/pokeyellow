@@ -6,7 +6,8 @@
 SECTION "GBC VBlank", ROMX, BANK[1]
 
 GBC_VBlank::
-; called before the vanilla V-blank transfers; restores the ROM bank
+; called before the vanilla V-blank transfers: holds and records them (its
+; VRAM writes wait for GBC_VBlankWrites, after them); restores the ROM bank
 	ldh a, [hOnCGB]
 	and a
 	jp z, .restoreBank
@@ -37,36 +38,24 @@ GBC_VBlank::
 .noHold
 	ld [hl], 0
 .hold
-; one of these per V-blank, so the vanilla transfers still fit
-	ld a, [wGBCPalDirty]
+; palettes and attribute rows go first, so they're out with the tiles. But
+; when the vanilla routines send something that can't be resent if cut short,
+; they make room: with tile graphics (VBlankCopy), all of it waits for the
+; tail, with the time left; with a row or column to redraw, only the
+; attribute rows go first (GDMA, cheap), and the palettes wait.
+; (BG map copies can be resent: menus send one every frame.)
+	ldh a, [hVBlankCopySize]
+	ld b, a
+	ldh a, [hVBlankCopyDoubleSize]
+	or b
+	jr nz, .record
+	ldh a, [hRedrawRowOrColumnMode]
 	and a
-	jr z, .noPals
-	call GBC_WritePals
+	jr z, .all
+	call GBC_VBlankRows
 	jr .record
-.noPals
-	ld a, [wGBCObjDirty]
-	and a
-	jr z, .noObjPals
-	call GBC_WriteObjPals
-	jr .record
-.noObjPals
-	ldh a, [hAutoBGTransferEnabled]
-	and a
-	ld a, 18 ; a full column
-	jr z, .gotBudget
-	ld a, 8 ; leave room for AutoBgMapTransfer
-.gotBudget
-	ld [wGBCBudget], a
-	ld a, 1
-	ldh [rVBK], a
-	ld hl, wGBCDirty0
-	ld bc, HIGH(vBGMap0) << 8 | HIGH(wGBCMap0)
-	call GBC_FlushRows
-	ld hl, wGBCDirty1
-	ld bc, HIGH(vBGMap1) << 8 | HIGH(wGBCMap1)
-	call GBC_FlushRows
-	xor a
-	ldh [rVBK], a
+.all
+	call GBC_VBlankWrites
 .record
 ; note what the vanilla routines transfer this V-blank, unless already mirrored
 	ld hl, wGBCPre
@@ -101,6 +90,42 @@ GBC_VBlank::
 	ldh a, [hLoadedROMBank]
 	jp BankswitchCommon
 
+GBC_VBlankWrites:
+; palettes (or OBJ palettes), then attribute rows, with the V-blank time
+; left; what doesn't fit waits for the next call
+	ldh a, [rLY]
+	cp LY_VBLANK
+	ret c ; late, or past the end
+	cp LY_VBLANK + 7 ; a palette set takes ~2.5 lines
+	jr nc, GBC_VBlankRows
+	ld a, [wGBCPalDirty]
+	and a
+	jr z, .noPals
+	call GBC_WritePals
+	jr GBC_VBlankRows
+.noPals
+	ld a, [wGBCObjDirty]
+	and a
+	call nz, GBC_WriteObjPals
+	; fallthrough
+GBC_VBlankRows:
+	ldh a, [rLY]
+	cp LY_VBLANK + 9
+	ret nc
+	ld a, 18 ; GDMA: ~16 M-cycles a row
+	ld [wGBCBudget], a
+	ld a, 1
+	ldh [rVBK], a
+	ld hl, wGBCDirty0
+	ld bc, HIGH(vBGMap0) << 8 | HIGH(wGBCMap0)
+	call GBC_FlushRows
+	ld hl, wGBCDirty1
+	ld bc, HIGH(vBGMap1) << 8 | HIGH(wGBCMap1)
+	call GBC_FlushRows
+	xor a
+	ldh [rVBK], a
+	ret
+
 GBC_VBlankTail::
 ; mirror this V-blank's transfers into the shadows
 	ldh a, [hOnCGB]
@@ -119,6 +144,7 @@ GBC_VBlankTail::
 	ld a, [wGBCOn]
 	and a
 	jr z, .done
+	call GBC_VBlankWrites
 	ld a, [wGBCRowCol]
 	and a
 	call nz, GBC_TailRowCol
