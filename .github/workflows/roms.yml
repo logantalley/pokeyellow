@@ -13,24 +13,10 @@ jobs:
     strategy:
       matrix:
         include:
-          - name: default
-            flags: ""
-          - name: true_yellow
-            flags: TRUE_YELLOW=1
-          - name: crystal
-            flags: CRYSTAL=1
-          - name: true_yellow_crystal
-            flags: TRUE_YELLOW=1 CRYSTAL=1
-          - name: gbc
-            flags: GBC=1
-          - name: gbc_crystal
-            flags: GBC=1 CRYSTAL=1
-          - name: randomizer
-            flags: RANDOMIZER=1
-          - name: gbc_crystal_randomizer
-            flags: GBC=1 CRYSTAL=1 RANDOMIZER=1
-          - name: gbc_crystal_fps60
-            flags: GBC=1 CRYSTAL=1 FPS60=1
+          - name: polished_yellow
+            flags: POLISHED_YELLOW=1
+          - name: polished_yellow_dx
+            flags: POLISHED_YELLOW_DX=1
     steps:
       - uses: actions/checkout@v7
 
