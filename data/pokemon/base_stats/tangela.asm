@@ -20,4 +20,4 @@
 	     CUT
 	; end
 
-	db 0 ; padding
+	pic_bank TangelaPicFront, TangelaPicBack

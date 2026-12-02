@@ -20,4 +20,4 @@
 	     REST,         PSYWAVE,      EXPLOSION,    SUBSTITUTE,   STRENGTH
 	; end
 
-	db 0 ; padding
+	pic_bank ExeggutorPicFront, ExeggutorPicBack

@@ -20,4 +20,4 @@
 	     SUBSTITUTE,   FLASH
 	; end
 
-	db 0 ; padding
+	pic_bank VoltorbPicFront, VoltorbPicBack

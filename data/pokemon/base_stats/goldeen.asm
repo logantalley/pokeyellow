@@ -20,4 +20,4 @@
 	     SUBSTITUTE,   SURF
 	; end
 
-	db 0 ; padding
+	pic_bank GoldeenPicFront, GoldeenPicBack

@@ -22,4 +22,4 @@
 	     SUBSTITUTE,   SURF,         STRENGTH
 	; end
 
-	db 0 ; padding
+	pic_bank PoliwrathPicFront, PoliwrathPicBack

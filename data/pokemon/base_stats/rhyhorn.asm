@@ -20,4 +20,4 @@
 	     SKULL_BASH,   REST,         ROCK_SLIDE,   SUBSTITUTE,   STRENGTH
 	; end
 
-	db 0 ; padding
+	pic_bank RhyhornPicFront, RhyhornPicBack

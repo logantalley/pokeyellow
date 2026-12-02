@@ -74,3 +74,61 @@ def test_move_in_battle(kep, battle_ready, move):
     else:
         pytest.fail('battle did not come back to the menu or end')
     assert used and shown
+
+
+def species_indexes():
+    import re
+    consts = re.findall(r'const (\w+)\s*; \$([0-9A-F]+)', (ROOT / 'constants/pokemon_constants.asm').read_text())
+    return sorted(int(h, 16) for name, h in consts if name not in ('NO_MON',))
+
+
+def pic(e, title, idx, offset):
+    """decompress a mon's front ($0b) or back ($0d) pic; the sprite buffers"""
+    e.restore(title)
+    e['wCurSpecies'] = idx
+    e['wCurPartySpecies'] = idx
+    e.call('GetMonHeader', lambda: 1)
+    e['wCurPartySpecies'] = idx  # the call's return path runs GivePokemon
+    return e.call('UncompressMonSprite', lambda: bytes(e.m[0, 0xa000 + i] for i in range(0x498)),
+                  regs={'HL': offset}, frames=200)
+
+
+def test_pics_from_base_stats_banks(kep, polished_yellow_dx):
+    """KEP=1 takes each pic's bank from base stats (so new species' pics can
+    go anywhere): every pic decompresses as with Yellow's index-range banks"""
+    out = {}
+    for e in (polished_yellow_dx, kep):
+        e.restore(e.power_on)
+        e.boot_to_title()
+        title = e.snapshot()
+        out[e.name] = {(i, off): pic(e, title, i, off) for i in species_indexes()
+                       for off in ((0x0b,) if i in (0xb6, 0xb7, 0xb8) else (0x0b, 0x0d))}  # fossils, ghost: front only
+    a, b = out.values()
+    assert len(a) == 2 * 151 + 3
+    assert [k for k in a if a[k] is None or a[k] != b[k]] == []
+
+
+def names(e, list_type, indexes):
+    e.restore(e.power_on)
+    e.boot_to_title()
+    title = e.snapshot()
+    got = []
+    for i in indexes:
+        e.restore(title)
+        e['wNameListIndex'] = i
+        e['wNameListType'] = list_type
+        e['wPredefBank'] = e.sym[{1: 'MonsterNames', 2: 'MoveNames', 4: 'ItemNames'}[list_type]][0]
+        name = e.call('GetName', lambda: bytes(e.read('wNameBuffer', 13)))
+        got.append(name.split(b'\x50')[0])  # up to the terminator
+    return got
+
+
+@pytest.mark.parametrize('list_type,indexes', [
+    (1, list(range(1, 0xbf))),     # MONSTER_NAME
+    (2, list(range(1, 0xa5))),     # MOVE_NAME, up to SUBSTITUTE (KEP's moves come next)
+    (4, [1, 0x14, 0xc4, 0xc9, 0xfa]),  # ITEM_NAME: HM01, TM01, TM50 stay machine names
+], ids=['species', 'moves', 'items'])
+def test_get_name(kep, polished_yellow_dx, list_type, indexes):
+    """KEP=1's GetName gives TM/HM names to items only (KEP's species go past
+    HM01); every name is the same as without KEP"""
+    assert names(kep, list_type, indexes) == names(polished_yellow_dx, list_type, indexes)
