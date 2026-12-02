@@ -1,0 +1,69 @@
+"""Every map: enter it (by RAM, as a script warp does), let it run, and check
+that it loaded, nothing crashed, VRAM shows what the game drew, GBC colors
+match, and the screen matches the saved hash (tests/golden/maps_<build>.json;
+refresh with UPDATE_GOLDEN=1)."""
+
+import hashlib
+import json
+import os
+from pathlib import Path
+
+import pytest
+
+from gbc_check import mismatches
+from maps import maps
+from screen_check import stale_tiles
+
+BUILDS = ['default', 'polished_yellow', 'polished_yellow_dx']
+GOLDEN = Path(__file__).resolve().parent / 'golden'
+OUT = Path(__file__).resolve().parent / 'out'
+MAPS = maps()
+RST38 = 0x38  # every rst vector is unused: executing $0038 means a crash
+
+# DX bugs these tests found, fixed separately; strict, so a fix shows up
+KNOWN = {
+    ('polished_yellow_dx', 'SILPH_CO_4F'):
+        'V-blank overrun: the last 2 tiles of a row redraw are dropped',
+}
+
+
+@pytest.fixture(scope='module', params=BUILDS)
+def pallet(request):
+    e = request.getfixturevalue(request.param)
+    e.restore(e.power_on)
+    e.to_pallet(None if request.param == 'default' else False)
+    e.pallet = e.snapshot()
+    crashes = []
+    e.pb.hook_register(0, RST38, lambda _: crashes.append(1), None)
+    e.crashes = crashes
+    path = GOLDEN / f'maps_{e.name}.json'
+    e.hashes = json.loads(path.read_text()) if path.exists() else {}
+    e.new_hashes = {}
+    yield e
+    e.pb.hook_deregister(0, RST38)
+    if os.environ.get('UPDATE_GOLDEN') or not path.exists():
+        path.write_text(json.dumps(dict(sorted({**e.hashes, **e.new_hashes}.items())), indent=0) + '\n')
+
+
+@pytest.mark.parametrize('mapid,const,name,warps,width,height', MAPS, ids=[m[1] for m in MAPS])
+def test_map(pallet, request, mapid, const, name, warps, width, height):
+    e = pallet
+    if (e.name, const) in KNOWN:
+        request.applymarker(pytest.mark.xfail(reason=KNOWN[e.name, const], strict=True))
+    e.restore(e.pallet)
+    e.crashes.clear()
+    e.enter_map(mapid, warps, width, height)
+    e.wait(240)
+    assert e['wCurMap'] == mapid, 'map did not load'
+    assert not e.crashes, 'crashed (rst $38)'
+    assert not stale_tiles(e), 'VRAM tiles differ from the screen buffer'
+    if 'dx' in e.name:
+        assert mismatches(e) == 0, 'tiles with the wrong GBC palette'
+    img = e.pb.screen.image.convert('RGB')
+    h = hashlib.md5(img.tobytes()).hexdigest()
+    e.new_hashes[const] = h
+    old = e.hashes.get(const)
+    if old and old != h and not os.environ.get('UPDATE_GOLDEN'):
+        OUT.mkdir(exist_ok=True)
+        img.save(OUT / f'{e.name}_{const}.png')
+        pytest.fail(f'screen differs from the saved hash; see tests/out/{e.name}_{const}.png')
