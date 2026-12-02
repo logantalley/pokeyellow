@@ -165,6 +165,8 @@ Pokédex's area map (shows the original locations) and scripted encounters.
 Trainer Pokémon are swapped in `ReadTrainer` by (class, number, party slot),
 levels kept; Yellow's custom gym-leader moves are skipped, since they were
 picked for the original species. Link battles are untouched.
+Item balls (`PickUpItem`, by map and object) and hidden items (`HiddenItems`,
+by map and index) become any non-key item or TM; key items and HMs stay.
 
 Plan, one PR each: the menu and saved state; wild Pokémon (SAME is a seeded
 bijection on dex numbers, `(a·x + b) mod 151`, skipping legendaries); trainer
