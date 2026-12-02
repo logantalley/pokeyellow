@@ -13,6 +13,9 @@ HiddenItems:
 	call EnableAutoTextBoxDrawing
 	ld a, 1
 	ld [wDoNotWaitForButtonPressAfterDisplayingText], a
+IF DEF(_RANDOMIZER)
+	callfar RandomizeHiddenItem ; FoundHiddenItemText reads it again
+ENDC
 	ld a, [wHiddenEventFunctionArgument] ; item ID
 	ld [wNamedObjectIndex], a
 	call GetItemName

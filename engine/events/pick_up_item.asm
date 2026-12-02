@@ -25,6 +25,11 @@ PickUpItem:
 	ld e, a
 	add hl, de
 	ld a, [hl]
+IF DEF(_RANDOMIZER)
+	ld [wCurItem], a
+	callfar RandomizeBallItem
+	ld a, [wCurItem]
+ENDC
 	ld b, a ; item
 	ld c, 1 ; quantity
 	call GiveItem

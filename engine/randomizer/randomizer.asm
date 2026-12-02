@@ -3,6 +3,7 @@
 ;         are skipped by applying it again (cycle walking).
 ; RANDOM: a 16-bit xorshift hash of (seed, category, context bytes).
 ; Trainers: RANDOM by (class, number, party slot).
+; Items: item balls by (map, object), hidden items by (map, index).
 
 DEF RANDO_NUM_DEX EQU NUM_POKEMON
 
@@ -52,6 +53,63 @@ RandomizeTrainerMon::
 	call RandoHashSpecies
 	ld [wCurPartySpecies], a
 	ret
+
+; [wCurItem], from PickUpItem
+RandomizeBallItem::
+	ld a, [wCurMap]
+	ld b, a
+	ldh a, [hToggleableObjectIndex]
+	ld c, a
+	jr RandoItem
+
+; [wHiddenEventFunctionArgument], from HiddenItems
+RandomizeHiddenItem::
+	ld a, [wHiddenEventFunctionArgument]
+	ld [wCurItem], a
+	ld a, [wCurMap]
+	ld b, a
+	ld a, [wHiddenItemOrCoinsIndex]
+	ld c, a
+	call RandoItem
+	ld a, [wCurItem]
+	ld [wHiddenEventFunctionArgument], a
+	ret
+
+; [wCurItem] -> a non-key item or TM, by hash(seed, b, c); key items stay
+RandoItem:
+	ld a, [wRandomizerOptions]
+	bit B_RANDO_ITEMS, a
+	ret z
+	push bc
+	call IsKeyItem
+	pop bc
+	ld a, [wIsKeyItem]
+	and a
+	ret nz
+	ld a, RANDO_HASH_ITEM
+	call RandoHash
+.try
+	; low byte -> items 1..NUM_ITEMS, then TM01..TM50; reject the rest
+	ld a, l
+	cp NUM_ITEMS + NUM_TMS
+	jr nc, .next
+	inc a
+	cp NUM_ITEMS + 1
+	jr c, .gotItem
+	add TM01 - (NUM_ITEMS + 1)
+.gotItem
+	ld [wCurItem], a
+	cp ITEM_2C ; unnamed
+	jr z, .next
+	push hl
+	call IsKeyItem
+	pop hl
+	ld a, [wIsKeyItem]
+	and a
+	ret z
+.next
+	call RandoXorshift
+	jr .try
 
 ; a = species, c = slot -> a = species
 RandoWildSpecies:
