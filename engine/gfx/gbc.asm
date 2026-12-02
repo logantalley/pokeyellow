@@ -5,6 +5,8 @@
 
 SECTION "GBC VBlank", ROMX, BANK[1]
 
+DEF GBC_MAX_HOLD EQU 255 ; every wait runs DelayFrame (so GBC_PreVBlank), so this is a backstop
+
 GBC_VBlank::
 ; called before the vanilla V-blank transfers; restores the ROM bank
 	ldh a, [hOnCGB]
@@ -17,7 +19,7 @@ GBC_VBlank::
 	jp z, .done
 ; an auto BG transfer queued while the main thread was busy (no DelayFrame,
 ; so no GBC_PreVBlank) would show its tiles a frame before their attributes:
-; hold it back a V-blank (at most two in a row); the tail re-enables it
+; hold it back a V-blank (at most GBC_MAX_HOLD in a row); the tail re-enables it
 	ld hl, wGBCHeld
 	ldh a, [hAutoBGTransferEnabled]
 	and a
@@ -26,7 +28,7 @@ GBC_VBlank::
 	and %1100 ; auto mirrored, or GBC_PreVBlank ran
 	jr nz, .noHold
 	ld a, [hl]
-	cp 2
+	cp GBC_MAX_HOLD
 	jr nc, .noHold
 	inc [hl]
 	xor a

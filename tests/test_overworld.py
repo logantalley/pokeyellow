@@ -21,12 +21,14 @@ def dx(polished_yellow_dx):
     return e
 
 
+@pytest.mark.parametrize('pace', [22, 30, 36])  # frames per key: the races depend on timing
 @pytest.mark.parametrize('keys', [START_MENU, OPTIONS, SAVE_PROMPT, PARTY], ids=['start', 'options', 'save', 'party'])
-def test_gbc_tile_colors_match(dx, keys):
+def test_gbc_tile_colors_match(dx, keys, pace):
     """every frame, on-screen tiles use the palettes GBC colorization chose
-    (before #30, leaving the party screen showed ~15 frames of wrong colors)"""
+    (before #30, leaving the party screen showed ~15 frames of wrong colors;
+    before #38, the save prompt's YES/NO box one frame, at some paces)"""
     dx.restore(dx.bedroom)
-    assert play(dx, keys * 2, frames=30) == (0, 0)
+    assert play(dx, keys * 2, frames=pace) == (0, 0)
 
 
 def scroll_steps(e):
@@ -48,3 +50,30 @@ def test_walking_scroll(build, fps60, request):
     steps = scroll_steps(e)
     assert sum(steps) == 32  # two tiles of 16 px
     assert max(steps) == (1 if fps60 else 2)
+
+
+@pytest.mark.parametrize('build', ['polished_yellow', 'polished_yellow_dx'])
+def test_no_oam_dma_mid_screen(build, request):
+    """after a long `di` (Pikachu's cry when Oak stops you), V-blank starts while
+    the screen is drawn; an OAM DMA then would split sprites in half (#38)"""
+    e = request.getfixturevalue(build)
+    e.restore(e.power_on)
+    b, a = e.sym['VBlankOAM']
+    call = next(a + i for i in range(16) if e.rom_byte('VBlankOAM', i) == 0xd4)  # call nc, hDMARoutine
+    late, torn = [], []
+
+    def check(_):
+        ly = e.m[0xff44]
+        if 8 <= ly < 144:
+            late.append(ly)
+            if not e.pb.register_file.F & 0x10:  # no carry: DMA
+                torn.append(ly)
+    e.pb.hook_register(b, call, check, None)
+    try:
+        e.to_oak(False)
+        for _ in range(60):
+            e.press('a', 30)
+    finally:
+        e.pb.hook_deregister(b, call)
+    assert late, 'the scene should start a V-blank late'
+    assert not torn
