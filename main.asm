@@ -42,6 +42,9 @@ INCLUDE "engine/overworld/clear_variables.asm"
 INCLUDE "engine/overworld/player_state.asm"
 INCLUDE "engine/events/poison.asm"
 INCLUDE "engine/overworld/tilesets.asm"
+IF DEF(_FPS60)
+INCLUDE "engine/overworld/fps60.asm"
+ENDC
 INCLUDE "engine/overworld/daycare_exp.asm"
 INCLUDE "data/maps/toggleable_objects.asm"
 INCLUDE "engine/overworld/wild_mons.asm"

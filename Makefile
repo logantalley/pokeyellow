@@ -108,6 +108,10 @@ endif
 ifeq ($(RANDOMIZER),1)
 RGBASMFLAGS += -D _RANDOMIZER
 endif
+# `FPS60=1`: the overworld drawn at 60 fps
+ifeq ($(FPS60),1)
+RGBASMFLAGS += -D _FPS60
+endif
 # `MASCOT=CLEFAIRY`: another species as the starter that follows you
 ifdef MASCOT
 RGBASMFLAGS += -D MASCOT=$(MASCOT)
