@@ -2,6 +2,7 @@
 ; SAME:   dex' = (A*x + B) mod 151 + 1 on x = dex - 1, a bijection; legendaries
 ;         are skipped by applying it again (cycle walking).
 ; RANDOM: a 16-bit xorshift hash of (seed, category, context bytes).
+; Trainers: RANDOM by (class, number, party slot).
 
 DEF RANDO_NUM_DEX EQU NUM_POKEMON
 
@@ -34,6 +35,22 @@ RandomizeWildMons::
 	inc c
 	dec b
 	jr nz, .loop
+	ret
+
+; wCurPartySpecies, before ReadTrainer's AddPartyMon
+RandomizeTrainerMon::
+	ld a, [wRandomizerOptions]
+	bit B_RANDO_TRAINERS, a
+	ret z
+	ld a, [wTrainerClass]
+	ld b, a
+	ld a, [wTrainerNo]
+	ld c, a
+	ld a, [wEnemyPartyCount] ; party slot
+	swap a
+	or RANDO_HASH_TRAINER
+	call RandoHashSpecies
+	ld [wCurPartySpecies], a
 	ret
 
 ; a = species, c = slot -> a = species
