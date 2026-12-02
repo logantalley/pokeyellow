@@ -156,6 +156,10 @@ rewritten: species and items are swapped as the game reads them, from the seed.
 | LEGENDARY | NO, YES |
 | SEED | left/right change the marked digit, A moves the mark, SELECT rolls |
 
+Wild Pokémon are swapped in `LoadWildData` after the tables are copied to WRAM,
+so every map load gives the same result for a save. Not covered: fishing, the
+Pokédex's area map (shows the original locations) and scripted encounters.
+
 Plan, one PR each: the menu and saved state; wild Pokémon (SAME is a seeded
 bijection on dex numbers, `(a·x + b) mod 151`, skipping legendaries); trainer
 parties; item balls and hidden items. Marts stay out: their list loader is in

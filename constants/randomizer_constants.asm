@@ -18,3 +18,9 @@ DEF B_RANDO_LEGENDARIES EQU 4
 	const RANDO_ROW_SEED
 	const RANDO_ROW_START
 DEF NUM_RANDO_ROWS EQU const_value
+
+; RandoHash categories
+	const_def 1
+	const RANDO_HASH_WILD
+	const RANDO_HASH_TRAINER
+	const RANDO_HASH_ITEM
