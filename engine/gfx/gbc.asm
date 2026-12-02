@@ -9,12 +9,34 @@ GBC_VBlank::
 ; called before the vanilla V-blank transfers; restores the ROM bank
 	ldh a, [hOnCGB]
 	and a
-	jr z, .restoreBank
+	jp z, .restoreBank
 	ld a, 2
 	ldh [rWBK], a
 	ld a, [wGBCOn]
 	and a
-	jr z, .done
+	jp z, .done
+; an auto BG transfer queued while the main thread was busy (no DelayFrame,
+; so no GBC_PreVBlank) would show its tiles a frame before their attributes:
+; hold it back a V-blank (at most two in a row); the tail re-enables it
+	ld hl, wGBCHeld
+	ldh a, [hAutoBGTransferEnabled]
+	and a
+	jr z, .noHold
+	ld a, [wGBCPre]
+	and %1100 ; auto mirrored, or GBC_PreVBlank ran
+	jr nz, .noHold
+	ld a, [hl]
+	cp 2
+	jr nc, .noHold
+	inc [hl]
+	xor a
+	ldh [hAutoBGTransferEnabled], a
+	inc a
+	ld [wGBCHeldAuto], a
+	jr .hold
+.noHold
+	ld [hl], 0
+.hold
 ; one of these per V-blank, so the vanilla transfers still fit
 	ld a, [wGBCPalDirty]
 	and a
@@ -86,6 +108,14 @@ GBC_VBlankTail::
 	ret z
 	ld a, 2
 	ldh [rWBK], a
+	ld a, [wGBCHeldAuto]
+	and a
+	jr z, .notHeld
+	xor a
+	ld [wGBCHeldAuto], a
+	inc a
+	ldh [hAutoBGTransferEnabled], a
+.notHeld
 	ld a, [wGBCOn]
 	and a
 	jr z, .done
@@ -113,12 +143,28 @@ GBC_VBlankTail::
 	ldh [rWBK], a
 	ret
 
-GBC_BuildPals:
-; wGBCPalBuf = wGBCPals through rBGP
+GBC_BuildPals::
+; wGBCPalBuf = wGBCPals through rBGP; rBGP = 0 is white, as on a DMG (map
+; palettes' color 0 isn't white, so fades to white would show the map)
 	xor a
 	ld [wGBCBuildPals], a
-	ld hl, wGBCPals
 	ld de, wGBCPalBuf
+	ldh a, [rBGP]
+	and a
+	jr nz, .colors
+	ld c, 8 * PAL_COLORS
+.white
+	ld a, LOW(GBC_WHITE)
+	ld [de], a
+	inc e
+	ld a, HIGH(GBC_WHITE)
+	ld [de], a
+	inc e
+	dec c
+	jr nz, .white
+	jr .dirty
+.colors
+	ld hl, wGBCPals
 	ld c, 8
 .pal
 	ldh a, [rBGP]
@@ -147,6 +193,7 @@ GBC_BuildPals:
 	ld l, a
 	dec c
 	jr nz, .pal
+.dirty
 	ld a, 1
 	ld [wGBCPalDirty], a
 	ret
@@ -167,6 +214,8 @@ GBC_PreVBlank::
 	ld a, [wGBCOn]
 	and a
 	jr z, .done
+	ld hl, wGBCPre
+	set 3, [hl]
 	ldh a, [hRedrawRowOrColumnMode]
 	and a
 	jr z, .noRowCol
@@ -713,6 +762,24 @@ GBC_Off::
 	wram2_off
 	ret
 
+GBC_BuildPalsNow::
+; GBC_BuildPals from the main thread, clear of V-blank (~8 lines of work)
+	ldh a, [rLCDC]
+	and LCDC_ON
+	jr z, .go
+.wait
+	ldh a, [rLY]
+	cp LY_VBLANK - 12
+	jr nc, .wait
+.go
+	di ; the stack is consistent while bank 2 is mapped
+	ld a, 2
+	ldh [rWBK], a
+	farcall GBC_BuildPals
+	ld a, 1
+	ldh [rWBK], a
+	reti ; ei
+
 GBC_IsOn::
 ; carry: overworld tile colors are on
 	wram2_on
@@ -967,23 +1034,29 @@ GBC_MoveAnim1Pals:
 	INCBIN "data/gbc/move_anim_1_pals.bin"
 
 GBC_UpdateBGP::
-; carry: the overworld BG palettes will be rebuilt
+; carry: the overworld BG palettes were rebuilt for the next V-blank
 	ldh a, [rBGP]
 	ld [wLastBGP], a
 	wram2_on
 	ld a, [wGBCOn]
-	ld [wGBCBuildPals], a
 	ld b, a
 	wram2_off
 	ld a, b
-	add $ff
+	and a
+	ret z
+	; now rather than in the next V-blank's tail, so a fade doesn't lag
+	farcall GBC_BuildPalsNow
+	scf
 	ret
 
 GBC_LoadOverworld:
 	wram2_on
+	ld a, [wGBCOn]
+	ld b, a
 	xor a
 	ld [wGBCOn], a
 	wram2_off
+	push bc ; b: were the colors on
 	ld a, [wCurMapTileset]
 	push af
 ; tile palettes
@@ -1071,7 +1144,27 @@ GBC_LoadOverworld:
 	ld [wGBCBuildPals], a
 	ld [wGBCBuildObj], a
 	wram2_off
-	jp GBC_RefreshMap0
+	pop bc
+	ld a, b
+	and a
+	jp nz, GBC_RefreshMap0
+; coming back on (from a menu, battle...): both maps may hold screens drawn
+; while the colors were off, and the row queue would take many frames (the
+; auto BG transfer keeps re-queueing rows), so write the attributes now
+	call GBC_RefreshMap1
+	ld hl, wGBCMap1
+	ld de, vBGMap1
+	call GBC_SyncMap
+	call GBC_RefreshMap0
+	ld hl, wGBCMap0
+	ld de, vBGMap0
+	call GBC_SyncMap
+	wram2_on
+	xor a
+	ld [wGBCDirty0], a
+	ld [wGBCDirty1], a
+	wram2_off
+	ret
 
 .text
 	db TEXT
@@ -1103,10 +1196,71 @@ GBC_Copy:
 	jr nz, GBC_Copy
 	ret
 
+GBC_RefreshMap1:
+	ld hl, vBGMap1
+	ld de, wGBCMap1
+	call GBC_RefreshMap
+	ld hl, wGBCDirty1
+	jr GBC_MarkAll
+
 GBC_RefreshMap0:
-; rebuild the vBGMap0 shadow from VRAM, 4 tiles per H-blank
 	ld hl, vBGMap0
 	ld de, wGBCMap0
+	call GBC_RefreshMap
+	ld hl, wGBCDirty0
+GBC_MarkAll:
+	wram2_on
+	ld a, TILEMAP_HEIGHT
+	ld [hli], a
+	xor a
+	ld [hl], a
+	wram2_off
+	ret
+
+GBC_SyncMap:
+; copy the shadow at hl to the attributes of the BG map at de: H-blank DMA,
+; 16 bytes a line, started early enough to end before V-blank
+	ldh a, [rLCDC]
+	and LCDC_ON
+	ld b, a
+	jr z, .go
+.wait
+	ldh a, [rLY]
+	cp LY_VBLANK - TILEMAP_AREA / 16 - 8
+	jr nc, .wait
+.go
+	di ; bank 2 stays mapped for the source
+	ld a, 2
+	ldh [rWBK], a
+	ld a, 1
+	ldh [rVBK], a
+	ld a, h
+	ldh [rVDMA_SRC_HIGH], a
+	ld a, l
+	ldh [rVDMA_SRC_LOW], a
+	ld a, d
+	ldh [rVDMA_DEST_HIGH], a
+	ld a, e
+	ldh [rVDMA_DEST_LOW], a
+	ld a, b
+	and a
+	ld a, TILEMAP_AREA / 16 - 1
+	jr z, .start ; LCD off: all at once
+	or VDMA_LEN_MODE
+.start
+	ldh [rVDMA_LEN], a
+.busy
+	ldh a, [rVDMA_LEN]
+	inc a ; $ff when done
+	jr nz, .busy
+	xor a
+	ldh [rVBK], a
+	inc a
+	ldh [rWBK], a
+	reti ; ei
+
+GBC_RefreshMap:
+; rebuild the shadow at de from the BG map at hl, 4 tiles per H-blank
 	ld b, HIGH(wGBCTilePals)
 .loop
 	di
@@ -1134,15 +1288,10 @@ GBC_RefreshMap0:
 	ld a, 1
 	ldh [rWBK], a
 	ei
-	ld a, h
-	cp HIGH(vBGMap1)
+	ld a, h ; done after TILEMAP_AREA bytes
+	and %11
+	or l
 	jr nz, .loop
-	wram2_on
-	ld a, TILEMAP_HEIGHT
-	ld [wGBCDirty0], a
-	xor a
-	ld [wGBCDirty0 + 1], a
-	wram2_off
 	ret
 
 INCLUDE "data/gbc/map_palettes.asm"
