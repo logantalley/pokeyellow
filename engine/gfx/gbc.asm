@@ -1206,34 +1206,7 @@ GBC_LoadOverworld:
 	jr nz, .palLoop
 ; town roofs
 	pop af
-	and a ; OVERWORLD
-	jr z, .roof
-	cp PLATEAU
-	jr nz, .noRoof
-.roof
-	ld a, [wCurMap]
-	cp ROUTE_6 ; its top 2 rows are in Saffron
-	jr nz, .gotRoofMap
-	ld a, [wYCoord]
-	cp 2
-	ld a, ROUTE_6
-	jr nc, .gotRoofMap
-	ld a, SAFFRON_CITY
-.gotRoofMap
-	cp ROUTE_25 + 1
-	jr nc, .noRoof
-	ld l, a
-	ld h, 0
-	add hl, hl
-	ld de, RoofPalettes
-	add hl, de
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-	ld de, wGBCPals + ROOF * PAL_SIZE + COLOR_SIZE
-	ld c, 2 * COLOR_SIZE
-	call GBC_Copy
-.noRoof
+	call GBC_Roof
 	wram2_on
 	ld a, 1
 	ld [wGBCOn], a
@@ -1264,6 +1237,52 @@ GBC_LoadOverworld:
 
 .text
 	db TEXT
+
+GBC_Roof:
+; a = tileset: towns and routes get their roof colors in wGBCPals
+	and a ; OVERWORLD
+	jr z, .roof
+	cp PLATEAU
+	jr nz, .noRoof
+.roof
+	ld a, [wCurMap]
+	cp ROUTE_6 ; its top 2 rows are in Saffron
+	jr nz, .gotRoofMap
+	ld a, [wYCoord]
+	cp 2
+	ld a, ROUTE_6
+	jr nc, .gotRoofMap
+	ld a, SAFFRON_CITY
+.gotRoofMap
+	cp ROUTE_25 + 1
+	jr nc, .noRoof
+	ld l, a
+	ld h, 0
+	add hl, hl
+	ld de, RoofPalettes
+	add hl, de
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ld de, wGBCPals + ROOF * PAL_SIZE + COLOR_SIZE
+	ld c, 2 * COLOR_SIZE
+	call GBC_Copy
+.noRoof
+	ret
+
+GBC_ConnectionPals::
+; entering a connected map: the tileset stays, so only the roof colors can
+; change. carry if done (overworld colors on)
+	call GBC_IsOn
+	ret nc
+	ld a, [wCurMapTileset]
+	call GBC_Roof
+	wram2_on
+	ld a, 1
+	ld [wGBCBuildPals], a
+	wram2_off
+	scf
+	ret
 
 GBC_Fill:
 ; fill c bytes at de in WRAM bank 2 with [hl]

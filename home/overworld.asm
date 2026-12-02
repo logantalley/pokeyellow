@@ -655,8 +655,12 @@ CheckMapConnections::
 	ld [wPikachuSpawnState], a
 	call LoadMapHeader
 	call PlayDefaultMusicFadeOutCurrent
+IF DEF(_TRUE_YELLOW) || DEF(_GBC)
+	predef ConnectionPals ; no full palette reload: it stalls the walk
+ELSE
 	ld b, SET_PAL_OVERWORLD
 	call RunPaletteCommand
+ENDC
 ; Since the sprite set shouldn't change, this will just update VRAM slots at
 ; x#SPRITESTATEDATA2_IMAGEBASEOFFSET without loading any tile patterns.
 	call InitMapSprites
