@@ -185,3 +185,28 @@ them by base stat total into tiers of 16 (`data/randomizer/bst_tiers.asm`).
 SAME is a seeded bijection within each tier, `(a·p + b) mod size`, skipping
 legendaries; RANDOM and trainers pick a random member of the original's tier. Marts stay out: their list loader is in
 ROM0, which is full.
+
+## 5. Yellow on Polished Crystal
+
+Two proposals for remaking Yellow in Polished Crystal's engine are written up
+in polishedcrystal's
+[`docs/yellow_port_proposals.md`](https://github.com/logantalley/polishedcrystal/blob/claude/yellow-crystal-port-proposals-x7es7q/docs/yellow_port_proposals.md):
+a `make yellow` build of Polished Crystal, or a data-driven Polished Crystal
+engine with Yellow as a content pack.
+
+Either way, this repo is the data source. An importer on the Polished Crystal
+side reads:
+
+| Data | From |
+|---|---|
+| Maps, sizes, connections | `constants/map_constants.asm`, `data/maps/headers`, `maps/*.blk` |
+| Warps, signs, NPCs, item balls, trainers | `data/maps/objects` |
+| Tilesets and their GBC palettes | `gfx/blocksets`, `gfx/tilesets`, `data/tilesets`, `data/gbc/map_palette_*.asm` |
+| Parties and movesets | `data/trainers/parties.asm`, `special_moves.asm` |
+| Wild data, hidden items, trades | `data/wild`, `data/events` |
+| Text | `text/`, `data/text` |
+
+`tests/maps.py` and the randomizer's decoders are its starting points, and
+`tests/emu.py` and `tests/test_maps.py` are the model for its map-walk tests.
+Map scripts are hand-written state machines, so they're rewritten by hand
+rather than imported.
